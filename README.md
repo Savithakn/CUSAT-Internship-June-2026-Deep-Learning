@@ -4,12 +4,12 @@ This repository contains the LaTeX Beamer lecture notes prepared by **Dr. Savith
 
 ## Contents
 
-- Day 10 – Recurrent Neural Networks (RNN)
-- Day 13 – Convolutional Neural Networks (CNN)
-- Day 15 – Long Short-Term Memory (LSTM)
-- Day 16 – Transformer Architectures
-- Day 17 – Advanced Transformer Models
-- Day 18 – Recent Topics in Deep Learning
+- Day 10 – Recurrent Neural Networks (RNN) and Multilayer Architetures with Back Propagation Algorithm
+- Day 13 – Long Short-Term Memory (LSTM) Architecture with Backpropagation Algorithm
+- Day 15 – Convolutional Neural Networks (CNN) Architecture with Backpropagation Algorithm
+- Day 16 – Introduction to Transformers  and Encoder Block Architectures
+- Day 17 – Decoder Block in Transformer Architecture
+- Day 18 – Backpropagtion in Tramsformer
 
 ## Software
 
