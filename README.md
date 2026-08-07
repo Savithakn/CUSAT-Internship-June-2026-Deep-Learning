@@ -9,7 +9,7 @@ This repository contains the LaTeX Beamer lecture notes prepared by **Dr. Savith
 - Day 15 – Convolutional Neural Networks (CNN) Architecture with Backpropagation Algorithm
 - Day 16 – Introduction to Transformers  and Encoder Block Architectures
 - Day 17 – Decoder Block in Transformer Architecture
-- Day 18 – Backpropagtion in Tramsformer
+- Day 18 – Backpropagtion in Transformer
 
 ## Software
 
