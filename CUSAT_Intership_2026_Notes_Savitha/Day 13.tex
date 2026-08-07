@@ -1,0 +1,3093 @@
+\documentclass[11pt, aspectratio=1610]{beamer}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[table]{xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{booktabs}
+%\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{pgfplots}
+\usepackage{multirow}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
+
+
+% ── Oxford Blue Colour Definitions ────────────────────────────────────────────
+\definecolor{oxfordblue}{RGB}{0, 33, 71}
+\definecolor{oxfordmid}{RGB}{10, 53, 96}
+\definecolor{oxfordlight}{RGB}{220, 230, 242}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{accent}{RGB}{180, 95, 6}
+\definecolor{gruTeal}{RGB}{0,128,128}
+
+\definecolor{rowZ}{RGB}{220,240,255}
+\definecolor{rowR}{RGB}{255,230,230}
+\definecolor{rowH}{RGB}{230,255,230}
+\definecolor{rowF}{RGB}{255,245,210}
+\definecolor{rowO}{RGB}{240,230,255}
+
+\definecolor{headblue}{RGB}{0,102,204}
+
+\definecolor{rowWx}{RGB}{230,240,255}
+\definecolor{rowUh}{RGB}{240,255,230}
+\definecolor{rowBias}{RGB}{255,240,230}
+\definecolor{rowWy}{RGB}{255,255,220}
+\definecolor{rowBy}{RGB}{240,230,255}
+\definecolor{candpurple}{RGB}{180,140,255}
+
+\colorlet{valveOff}{red!90}
+\colorlet{valveOn}{violet!80}
+\colorlet{valveMid}{blue!70}
+
+\colorlet{rOut}{blue!15}
+\colorlet{rHid}{green!15}
+\colorlet{rGate}{orange!15}
+\colorlet{rPrev}{purple!15}
+
+\definecolor{oxfordblue}{RGB}{0,33,71}
+\definecolor{oxfordmid}{RGB}{60,100,160}
+\definecolor{oxfordlight}{RGB}{230,240,255}
+
+\colorlet{examplegreen}{green!60!black}
+\colorlet{accent}{orange!80!black}
+\colorlet{candpurple}{violet!70}
+\colorlet{rPre}{purple!15}
+
+\colorlet{rWy}{blue!12}
+\colorlet{rWz}{green!12}
+\colorlet{rWr}{orange!12}
+\colorlet{rWh}{purple!12}
+
+
+% ── Minimalist Beamer Theme ───────────────────────────────────────────────────
+\usetheme{default}
+\usecolortheme[named=oxfordblue]{structure}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{frametitle}{fg=white, bg=oxfordblue}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{itemize item}{fg=oxfordblue}
+\setbeamercolor{itemize subitem}{fg=oxfordmid}
+\setbeamercolor{enumerate item}{fg=oxfordblue}
+\setbeamercolor{block title}{fg=white, bg=oxfordblue}
+\setbeamercolor{block body}{fg=black, bg=oxfordlight}
+\setbeamercolor{block title alerted}{fg=white, bg=accent}
+\setbeamercolor{block body alerted}{fg=black, bg=oxfordlight}
+\setbeamercolor{footline}{fg=oxfordblue}
+\definecolor{examplegreen}{RGB}{0,130,90}
+
+\setbeamercolor{block title example}{bg=examplegreen, fg=white}
+\setbeamercolor{block body example}{bg=green!8, fg=black}
+
+\setbeamerfont{frametitle}{size=\normalsize, series=\bfseries}
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{block title}{size=\small, series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+
+% ── Watermark ─────────────────────────────────────────────────────────────────
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[rotate=35, opacity=0.06, text=oxfordblue,
+      font=\fontsize{9pt}{11pt}\selectfont\bfseries, align=center]
+      at (current page.center) {%
+      Lecture Notes on Internship Programme June 2026, CUSAT\\[2pt]
+      Dr.\ Savitha K.\,N., Deep Learning Course};
+  \end{tikzpicture}%
+}
+
+% ── Footline ──────────────────────────────────────────────────────────────────
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.6\paperwidth, ht=2.2ex, dp=1ex, left, leftskip=0.3cm]{footline}%
+      \footnotesize\textit{Lecture Notes by Dr.\ Savitha K.\,N.}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.4\paperwidth, ht=2.2ex, dp=1ex, right, rightskip=0.3cm]{footline}%
+      \footnotesize Recurrent Neural Networks \hspace{0.5em} \insertframenumber/\inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ── Frametitle ────────────────────────────────────────────────────────────────
+\setbeamertemplate{frametitle}{%
+  \vskip0pt%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=0.52cm, dp=0.2cm, leftskip=0.4cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle%
+  \end{beamercolorbox}%
+}
+
+% ── tcolorbox styles ─────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+\newtcolorbox{defbox}[1]{colback=oxfordlight, colframe=oxfordblue,
+  fonttitle=\small\bfseries, title={Definition: #1},
+  left=4pt, right=4pt, top=3pt, bottom=3pt, boxrule=0.8pt}
+\newtcolorbox{idea}{colback=oxfordlight, colframe=oxfordblue,
+  fonttitle=\small\bfseries, title={Key Idea},
+  left=4pt, right=4pt, top=3pt, bottom=3pt, boxrule=0.8pt}
+\newtcolorbox{exbox}[1]{colback=lightgray, colframe=oxfordmid,
+  fonttitle=\small\bfseries, title={Example: #1},
+  left=4pt, right=4pt, top=3pt, bottom=3pt, boxrule=0.8pt}
+\newtcolorbox{remarkbox}{colback=white, colframe=oxfordblue,
+  fonttitle=\small\bfseries, title={Remark},
+  left=4pt, right=4pt, top=3pt, bottom=3pt, boxrule=0.6pt,
+  borderline={0.6pt}{0pt}{oxfordblue, dashed}}
+
+% ── Math Shortcuts ────────────────────────────────────────────────────────────
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cl}{\mathcal{L}}
+\newcommand{\bh}{\mathbf{h}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bW}{\mathbf{W}}
+\newcommand{\bV}{\mathbf{V}}
+\newcommand{\bc}{\mathbf{c}}
+\newcommand{\bU}{\mathbf{U}}
+\newcommand{\ReLU}{\operatorname{ReLU}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\fp}[2]{\frac{\partial #1}{\partial #2}}
+
+\tikzstyle{grubox}=[draw, rounded corners, fill=blue!10]
+\tikzstyle{gatebox}=[draw, rectangle, fill=green!10]
+
+\tikzset{
+  flow/.style={-{Stealth[length=2mm]}, oxfordblue, thick},
+  recur/.style={-{Stealth[length=2mm]}, accent, thick},
+  io/.style={circle, draw=accent, fill=accent!12, minimum size=0.8cm,
+    font=\small, align=center},
+  state/.style={circle, draw=oxfordblue, fill=oxfordlight, minimum size=0.85cm,
+    font=\small, align=center},
+  sumop/.style={circle, draw=oxfordblue, fill=white, minimum size=0.55cm,
+    font=\small, inner sep=0pt},
+  actbox/.style={rectangle, rounded corners=2pt, draw=accent, fill=accent!12,
+    minimum width=0.95cm, minimum height=0.7cm, font=\small, align=center},
+  wlab/.style={font=\scriptsize\bfseries, text=oxfordblue, fill=white, inner sep=1pt},
+  alab/.style={font=\scriptsize\bfseries, text=accent, fill=white, inner sep=1pt}
+}
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+% ══════════════════════════════════════════════════════════════════════════════
+
+% ── Title ─────────────────────────────────────────────────────────────────────
+\begin{frame}
+\begin{center}
+{\colorbox{oxfordblue}{\parbox{0.96\textwidth}{\centering\vspace{8pt}%
+{\Large\bfseries\color{white} Advanced Recurrent Architectures}\\[4pt]
+{\normalsize\color{oxfordlight} LSTM, GRU, and Bidirectional RNNs}\\[4pt]
+{\small\color{oxfordlight} Deep Learning Course -- Day 13}%
+\vspace{8pt}}}}
+\end{center}
+\vspace{8pt}
+\begin{center}
+{\small\color{oxfordmid} Dr.\ Savitha K.\,N.\\
+Department of Mathematics\\ MGGAC, Mahe}\\[6pt]
+{\footnotesize\color{gray} \date{June 17, 2026}}
+\end{center}
+\end{frame}
+%----------------------
+\begin{frame}{Why Go Beyond Vanilla RNNs?}
+ 
+\begin{columns}[c]
+ 
+  \begin{column}{0.48\textwidth}
+    \begin{alertblock}{The Vanishing Gradient Problem}
+      In a standard RNN the gradient of the loss with respect to an
+      early hidden state is a product of many Jacobians:
+      \[
+        \fp{\cl}{h_1} \;=\; \fp{\cl}{h_T}
+        \prod_{t=2}^{T} \fp{h_t}{h_{t-1}}
+      \]
+      Each factor $\approx\tanh'(\cdot)\,\bW_{hh}$.
+      For long sequences this product $\to 0$ exponentially,
+      making it \textbf{impossible to learn long-range dependencies}.
+    \end{alertblock}
+  \end{column}
+ 
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Three Solutions Covered Today}
+      \medskip
+      \begin{enumerate}\setlength\itemsep{6pt}
+        \item \textbf{LSTM} --- introduces a \emph{cell state} protected
+              by learnable gates; gradients can flow unchanged over many
+              time steps.
+        \item \textbf{GRU} --- a streamlined variant with fewer parameters
+              that often matches LSTM performance.
+        \item \textbf{Bidirectional RNN} --- processes sequences in
+              \emph{both} directions so every output sees full context.
+      \end{enumerate}
+    \end{block}
+  \end{column}
+ 
+\end{columns}
+
+\begin{remarkbox}
+  All three architectures are \emph{drop-in replacements} for the vanilla
+  RNN cell and can be stacked into deep networks or combined
+  (e.g.\ a stacked BiLSTM).
+\end{remarkbox}
+ 
+\end{frame}
+ 
+% ── LSTM Introduction ────────────────────────────────────────────────────────
+\begin{frame}{Long Short-Term Memory (LSTM) --- Introduction}
+ 
+\begin{columns}[c]
+ 
+  %% Left: motivation + definition
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{defbox}{Long Short-Term Memory}
+      An LSTM is a special RNN cell that maintains a \textbf{cell state}
+      $\mathbf{c}_t \in \R^{h}$ alongside the hidden state
+      $\bh_t \in \R^{h}$.  Three \emph{gates} , each a sigmoid-activated
+      linear layer,  control what information is \textbf{forgotten},
+      \textbf{written}, and \textbf{read} at every time step.
+    \end{defbox}
+ 
+    \vspace{0.5em}
+ 
+    \begin{idea}
+      The cell state acts like a \textbf{conveyor belt}: gradients
+      can flow through it almost unchanged over hundreds of steps,
+      directly solving the vanishing-gradient problem of vanilla RNNs.
+    \end{idea}
+ 
+    \vspace{0.5em}
+ 
+  \end{column}
+ 
+  %% Right: gate overview + cell diagram
+  \begin{column}{0.5\textwidth}
+ 
+    \begin{block}{Three Learnable Gates}
+      \medskip
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Gate} & \textbf{Symbol} & \textbf{Role} \\
+        \midrule
+        Forget  & $\mathbf{f}_t$ & Erase stale cell memory \\
+        Input   & $\mathbf{i}_t$ & Write new information    \\
+        Output  & $\mathbf{o}_t$ & Expose cell to outside   \\
+        \bottomrule
+      \end{tabular}
+      \medskip
+    \end{block}
+ 
+  \end{column} 
+\end{columns} 
+\end{frame}
+%------------------
+\begin{frame}{LSTM Architecture}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\linewidth]{figures/lstm.JPG}
+    %\caption{Caption}
+    \label{fig:placeholder}
+\end{figure}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{idea}
+    A \textbf{cell state} $C_t$ flows across time steps with minimal
+    interference, regulated by three sigmoid gates.
+\end{idea}
+
+\column{0.5\textwidth}
+\begin{block}{Cell Inputs and  Outputs }
+ \begin{itemize}
+     \item \textbf{Receives:} $C_{t-1}$ (top), $h_{t-1}$ (left),  $x_t$ (bottom)
+     \item \textbf{Produces: } $C_t$ (updated cell state), $h_t$ (hidden output)
+ \end{itemize}
+  \end{block}
+\end{columns}
+\end{frame}
+%-------------------------
+\begin{frame}{LSTM - The Four Neural Network Layers}
+\begin{idea}
+    LSTM has four neural-network layers  (forget gate, Input gate, candidate value and output gate) along the bottom,  each take the concatenation $[h_{t-1},x_t]$ as input but learn different weights.  Each gate in an LSTM is a small neural network that outputs a vector of numbers between 0 and 1 (or -1 and 1 for $\tanh$). These numbers act as soft switches multiplied element wise against other vectors to control how much information flows through.
+\end{idea}    
+\end{frame}
+%------------------
+\begin{frame}[shrink=12]{LSTM Equations}
+For each time step, with $[·~ ; ~·]$  denoting concatenation and $\odot$ denoting elementwise multiplication:
+\begin{columns}
+    \column{0.55\textwidth}
+    \begin{block}{Gate and Candidate Computation}
+    \begin{align*}
+   \textbf{Forget gate:} \qquad & \mathbf{f}_t = \sigma \!\bigl(\bW_f[\bh_{t-1}; \bx_t] + \bb_f\bigr) \\[2pt]
+    \textbf{Input gate:} \qquad & \mathbf{i}_t = \sigma\!\bigl(\bW_i[\bh_{t-1}; \bx_t] + \bb_i\bigr)\\[2pt]
+    \textbf{Candidate Values :} \qquad & \tilde{\bc}_t = \tanh\!\bigl(\bW_c[\bh_{t-1}; \bx_t] + \bb_c\bigr) \\[2pt]
+    \textbf{Output gate:} \qquad & \mathbf{o}_t = \sigma\!\bigl(\bW_o[\bh_{t-1}; \bx_t] + \bb_o\bigr)  
+    \end{align*}
+    \end{block}
+    \begin{exampleblock}{Sate  Updates}
+    \begin{align*}
+    \textbf{New Cell state:} \qquad & \bc_t = \mathbf{f}_t \odot \bc_{t-1} + \mathbf{i}_t \odot \tilde{\bc}_t \label{eq:lstm-cell}\\[2pt]
+    \textbf{New Hidden state:} \qquad & \bh_t = \mathbf{o}_t \odot \tanh(\bc_t) 
+    \end{align*}
+    \end{exampleblock}
+
+    \column{0.48\textwidth}
+    \begin{block}{Learnable Parameters}
+      \vspace{4pt}
+      \renewcommand{\arraystretch}{1.18}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Param.} & \textbf{Shape} & \textbf{Role}\\
+        \midrule
+        $\bW_f$ & $\R^{h\times(h+d)}$ & Forget weights\\
+        $\bW_i$ & $\R^{h\times(h+d)}$ & Input weights\\
+        $\bW_c$ & $\R^{h\times(h+d)}$ & Candidate weights\\
+        $\bW_o$ & $\R^{h\times(h+d)}$ & Output weights\\
+        $\bb_f,\bb_i,\bb_c,\bb_o$ & $\R^{h}$ & Biases\\
+        \bottomrule
+      \end{tabular}
+      \vspace{4pt}
+ 
+      {\footnotesize
+        $d$ = input dim.\ (size of $\bx_t$)\\
+        $h$ = hidden dim.\ (size of $\bh_t$, $\bc_t$,$o_t$, $f_t$ )\\
+        [2pt]
+        \textit{Same weights reused at every step $t=1,\ldots,T$.}}
+    \end{block}
+\end{columns}   
+\end{frame}
+%-------------------
+\begin{frame}{Forget Gate - ``what should I throw away?''}
+\begin{columns}[t]
+ 
+%% LEFT: definition + equation
+\begin{column}{0.49\textwidth}
+ 
+  \begin{defbox}{Forget Gate}
+    {\small At each time step $t$, the forget gate produces a vector
+    $\mathbf{f}_t \in (0,1)^h$ that \textbf{selectively erases}
+    dimensions of the previous cell state $\bc_{t-1}$.}
+  \end{defbox}
+ 
+  \vspace{0.18em}
+ 
+  \begin{block}{Equation \& Cell Update}
+    \vspace{2pt}
+    \[
+      \mathbf{f}_t = \sigma\!\bigl(\bW_f\,[\bh_{t-1};\,\bx_t] + \bb_f\bigr)\]
+      \[
+      \qquad \bc_{t-1} \;\xrightarrow{\;\odot\;}\; \mathbf{f}_t \odot \bc_{t-1}
+    \]
+    \vspace{-6pt}
+    {\small
+    \begin{tabular}{@{}ll@{}}
+      $\bW_f \in \R^{h\times(h+d)}$ & weight matrix \\[1pt]
+      $\bb_f \in \R^{h}$            & bias vector   \\[1pt]
+      $[\bh_{t-1};\bx_t]$           & concatenated input 
+    \end{tabular}}
+    \vspace{2pt}
+  \end{block}
+ 
+\end{column}
+ 
+%% RIGHT: intuition + diagram + key properties
+\begin{column}{0.47\textwidth}
+ 
+  \begin{idea}
+    {\small
+    $\mathbf{f}_t[j] \approx 0$ \;$\Rightarrow$\; \textbf{erase} dimension $j$\\[2pt]
+    $\mathbf{f}_t[j] \approx 1$ \;$\Rightarrow$\; \textbf{keep} dimension $j$}
+  \end{idea}
+ 
+  \vspace{0.1em}
+ 
+  \begin{center}
+  \begin{tikzpicture}[scale=0.74, transform shape,
+    arr/.style={-{Stealth[length=2mm]}, oxfordblue, thick},
+    box/.style={rectangle, rounded corners=2pt, draw=oxfordblue,
+      fill=cyan!20, minimum width=1.5cm, minimum height=0.52cm,
+      font=\small\bfseries},
+    op/.style={circle, draw=oxfordblue, fill=white,
+      minimum size=0.52cm, inner sep=0pt, font=\small\bfseries},
+    lbl/.style={font=\footnotesize, text=black}
+  ]
+    \draw[arr, very thick] (0,1.2)
+          node[left,lbl]{$\bc_{t-1}$} -- (3.6,1.2)
+          node[right,lbl]{$\mathbf{f}_t\!\odot\!\bc_{t-1}$};
+    \node[box] (Gf) at (1.4, 0) {$\sigma$};
+    \node[font=\scriptsize\itshape, text=gray] at (1.4,-0.44) {Forget gate};
+    \node[op] (Had) at (2.4, 1.2) {$\odot$};
+    \draw[arr] (Gf.north) -- ++(0,0.28) -- (Had.south);
+    \draw[arr] (-0.1,-0.5) node[below,lbl]{$[\bh_{t-1};\bx_t]$}
+        -- (-0.1,0) -- (Gf.west);
+    \node[font=\small\bfseries, text=accent] at (2.05,0.58){$\mathbf{f}_t$};
+    \draw[accent, thick, decorate,
+      decoration={brace, amplitude=3pt, raise=3pt}]
+      (2.7,1.42) -- (3.6,1.42)
+      node[midway, above=6pt, font=\tiny\bfseries, text=accent]{scaled};
+  \end{tikzpicture}
+  \end{center}
+ 
+  \vspace{0.2em}
+ 
+ 
+ 
+\end{column}
+ 
+\end{columns}
+ 
+\end{frame}
+ 
+% ── Forget Gate: How it Works ─────────────────────────────────────────────────
+\begin{frame}{Forget Gate - How It Works}
+ 
+\begin{columns}[t]
+ 
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{block}{What the Forget Gate Does}
+      {\small Looks at the \textbf{previous hidden state} $\bh_{t-1}$ and the
+      \textbf{current input} $\bx_t$, then decides which parts of the existing
+      cell state $\bc_{t-1}$ are no longer relevant.}
+    \end{block}
+ 
+    \vspace{0.3em}
+
+ 
+    \vspace{0.3em}
+ 
+    \begin{idea}
+      {\small \textbf{Why sigmoid?} It acts as a \emph{soft gate}:}\\[3pt]
+      {\small
+      \begin{tabular}{@{}cl@{}}
+        $f_t[j] = 0$   & completely erase dimension $j$ \\
+        $f_t[j] = 0.5$ & halve dimension $j$             \\
+        $f_t[j] = 1$   & keep dimension $j$ perfectly    \\
+      \end{tabular}}
+    \end{idea}
+ 
+  \end{column}
+ 
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{exampleblock}{Example: Language Context}
+      \vspace{2pt}
+      {\small
+      \textbf{Sentence:} ``I grew up in France. I now live in Canada.''\\[4pt]
+ 
+      \textbf{Earlier memory} (after reading ``\ldots in France''):}\\
+      {\footnotesize\itshape Nationality/Language context = France}
+ 
+      \vspace{4pt}
+      {\small\textbf{New input:} ``I now live in Canada''}\\[2pt]
+      {\footnotesize The forget gate may \textbf{keep} language-related info
+      but \textbf{reduce} location ``France''.}
+ 
+      \vspace{4pt}
+      {\small
+      $\bc_{t-1}{=}\bigl[\begin{smallmatrix}0.9\\0.8\\0.2\end{smallmatrix}\bigr]$,\;
+      $\mathbf{f}_t{=}\bigl[\begin{smallmatrix}1.0\\0.3\\0.0\end{smallmatrix}\bigr]$
+      \;\;$\Rightarrow$\;\;
+      $\mathbf{f}_t\!\odot\!\bc_{t-1}{=}\bigl[\begin{smallmatrix}0.9\\0.24\\0.0\end{smallmatrix}\bigr]$}\\[3pt]
+      {\footnotesize
+      \textcolor{examplegreen}{$0.9$} kept\enspace
+      \textcolor{accent}{$0.24$} reduced\enspace
+      \textcolor{red!60}{$0$} forgotten}
+      \vspace{2pt}
+    \end{exampleblock}
+ 
+  \end{column}
+ 
+\end{columns}
+ 
+\end{frame}
+ 
+% ── Forget Gate: Numerical Walkthrough ────────────────────────────────────────
+\begin{frame}[shrink=12]{Forget Gate - Numerical Walkthrough}
+ 
+\vspace{-0.1em}
+{\small \textbf{Sentence:} ``I grew up in France. I now live in Canada.''
+\quad Dimensions: $[0]$ = language/culture,\; $[1]$ = location,\; $[2]$ = other}
+
+ 
+\begin{columns}[t]
+ 
+  \begin{column}{0.30\textwidth}
+    \begin{block}{Previous Cell State $\bc_{t-1}$}
+      \vspace{4pt}
+      \[
+        \bc_{t-1} = \begin{bmatrix}0.9\\[2pt]0.8\\[2pt]0.2\end{bmatrix}
+      \]
+      \vspace{-4pt}
+      {\footnotesize
+      \begin{tabular}{@{}cl@{}}
+        $0.9$ & \textcolor{examplegreen}{strong memory}  \\
+        $0.8$ & \textcolor{examplegreen}{important memory}\\
+        $0.2$ & \textcolor{gray}{weak memory}             \\
+      \end{tabular}}
+      \vspace{4pt}
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.30\textwidth}
+    \begin{alertblock}{Forget Gate Output $\mathbf{f}_t$}
+      \vspace{4pt}
+      \[
+        \mathbf{f}_t = \begin{bmatrix}1.0\\[2pt]0.3\\[2pt]0.0\end{bmatrix}
+      \]
+      \vspace{-4pt}
+      {\footnotesize
+      \begin{tabular}{@{}cl@{}}
+        $1.0$ & keep fully       \\
+        $0.3$ & mostly forget    \\
+        $0.0$ & erase completely  \\
+      \end{tabular}}
+      \vspace{4pt}
+    \end{alertblock}
+  \end{column}
+ 
+  \begin{column}{0.30\textwidth}
+    \begin{exampleblock}{Updated: $\mathbf{f}_t \odot \bc_{t-1}$}
+      \vspace{4pt}
+      \[
+        \begin{bmatrix}0.9\\[2pt]0.24\\[2pt]0.0\end{bmatrix}
+      \]
+      \vspace{-4pt}
+      {\footnotesize
+      \begin{tabular}{@{}cl@{}}
+        $0.9$  & \textcolor{examplegreen}{kept} \\
+        $0.24$ & \textcolor{accent}{reduced}    \\
+        $0.0$  & \textcolor{red!60}{forgotten}  \\
+      \end{tabular}}
+      \vspace{4pt}
+    \end{exampleblock}
+  \end{column}
+ 
+\end{columns}
+ 
+\vspace{0.4em}
+ 
+% TikZ: visual bar chart of before/after
+\begin{center}
+\begin{tikzpicture}[scale=0.82, transform shape,
+  blbl/.style={font=\scriptsize, text=oxfordblue},
+  vlbl/.style={font=\tiny}]
+ 
+  %% axis
+  \draw[oxfordblue, thin] (-0.1,0) -- (9.7,0);
+ 
+  %% ── dim [0]: keep (before=0.9, after=0.9) ──────────────────────────────
+  \fill[oxfordlight, draw=oxfordblue, thin] (0,0) rectangle (0.7,1.98);
+  \node[vlbl, text=oxfordblue] at (0.35,2.13) {0.9};
+  \fill[examplegreen!35, draw=examplegreen, thin] (0.85,0) rectangle (1.55,1.98);
+  \node[vlbl, text=examplegreen] at (1.20,2.13) {0.9};
+  \node[blbl] at (0.77,-0.22) {dim $[0]$};
+ 
+  %% ── dim [1]: reduce (before=0.8, after=0.24) ────────────────────────────
+  \fill[oxfordlight, draw=oxfordblue, thin] (3.2,0) rectangle (3.9,1.76);
+  \node[vlbl, text=oxfordblue] at (3.55,1.91) {0.8};
+  \fill[accent!30, draw=accent, thin] (4.05,0) rectangle (4.75,0.53);
+  \node[vlbl, text=accent] at (4.40,0.68) {0.24};
+  \node[blbl] at (3.97,-0.22) {dim $[1]$};
+ 
+  %% ── dim [2]: erase (before=0.2, after=0.0) ──────────────────────────────
+  \fill[oxfordlight, draw=oxfordblue, thin] (6.4,0) rectangle (7.1,0.44);
+  \node[vlbl, text=oxfordblue] at (6.75,0.59) {0.2};
+  \fill[red!20, draw=red!60, thin] (7.25,0) rectangle (7.95,0.01);
+  \node[vlbl, text=red!60] at (7.60,0.18) {0};
+  \node[blbl] at (6.97,-0.22) {dim $[2]$};
+ 
+  %% ── legend ──────────────────────────────────────────────────────────────
+  \fill[oxfordlight, draw=oxfordblue, thin] (8.8,1.4) rectangle (9.2,1.7);
+  \node[right, font=\tiny] at (9.22,1.55) {before};
+  \fill[examplegreen!35, draw=examplegreen, thin] (8.8,0.9) rectangle (9.2,1.2);
+  \node[right, font=\tiny] at (9.22,1.05) {after};
+ 
+\end{tikzpicture}
+\end{center}
+ 
+\begin{remarkbox}
+  {\small The forget gate \textbf{selectively removes} unnecessary information.
+  New memory is added afterwards by the \textbf{input gate}.}
+\end{remarkbox}
+\end{frame}
+%-----------------
+\begin{frame}[shrink=12]{The Input Gate: ``What's Worth Writing Down?''}
+ 
+\begin{columns}[t]
+ 
+%% LEFT
+\begin{column}{0.49\textwidth}
+ 
+  \begin{defbox}{Input Gate - Write Permission}
+    {\small The input gate is the LSTM's \textbf{write-permission mechanism}:
+    decides \emph{which dimensions} may receive new information.
+    A \textbf{permission mask} - not the writer itself.}
+  \end{defbox}
+ 
+  \vspace{0.2em}
+ 
+  \begin{block}{Equation}
+    \vspace{2pt}
+    \[
+      \mathbf{i}_t = \sigma\!\bigl(\bW_i[\bh_{t-1},\bx_t]+\bb_i\bigr)
+    \]
+    \vspace{-8pt}
+    {\footnotesize
+    \begin{tabular}{@{}ll@{}}
+      $\bW_i \in \R^{h\times(h+d)}$ & learned weight matrix \\[0pt]
+      $\bb_i \in \R^{h}$            & bias vector \\[0pt]
+      output $\mathbf{i}_t$         & same size as cell state, entries in $[0,1]$
+    \end{tabular}}
+    \vspace{5pt}
+  \end{block}
+ 
+\end{column}
+ 
+%% RIGHT
+\begin{column}{0.47\textwidth}
+ 
+  \begin{block}{Gate Behaviour}
+    \vspace{4pt}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{}cl@{}}
+      $i_t[j] = 0$        & writing \textbf{blocked} for dim $j$ \\
+      $i_t[j] = 1$        & writing \textbf{fully allowed} for dim $j$ \\
+      $i_t[j] \in (0,1)$  & \textbf{partial} write (soft gate)
+    \end{tabular}
+    \vspace{4pt}
+  \end{block}
+ 
+  \vspace{0.25em}
+ 
+  \begin{idea}
+    {\small The input gate alone doesn't decide \emph{what} to write,
+    only \emph{where} writing is allowed. The actual values to write come from the candidate (next section)\\[4pt]
+    Cell-state write step:
+    \[
+      \bc_t = \underbrace{\mathbf{f}_t\!\odot\!\bc_{t-1}}_{\text{forget old}}
+            + \underbrace{\mathbf{i}_t\!\odot\!\tilde{\bc}_t}_{\text{gated write}}
+    \]}
+  \end{idea}
+ 
+  \vspace{0.25em}
+ 
+  {\footnotesize\color{oxfordmid}%
+  $\mathbf{i}_t$ gates \textbf{where};\enspace $\tilde{\bc}_t$ decides \textbf{what}.}
+ 
+\end{column}
+ 
+\end{columns}
+ 
+\end{frame}
+ 
+% ── Input Gate: Frame 2 ─ Example ─────────────────────────────────────────────
+\begin{frame}{}
+ 
+\begin{columns}[t]
+ 
+%% LEFT: context + table
+\begin{column}{0.52\textwidth}
+ 
+  \begin{exampleblock}{Sentence Context}
+    \vspace{3pt}
+    {\small \textbf{Sentence:}
+    ``Alice picked up the book.\; \textbf{She was tired.}''}\\[5pt]
+    {\small When the LSTM reads \textbf{``She was tired''}, the input gate
+    evaluates each memory slot and decides which ones may be updated:}
+    \vspace{3pt}
+  \end{exampleblock}
+ 
+  \vspace{0.4em}
+ 
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Memory slot} & $i_t[j]$ & \textbf{Decision} \\
+    \midrule
+    Subject identity  & $\approx 0.05$ &
+      \textcolor{gray}{keep closed}  \\
+    Emotional state   & $\approx 0.95$ &
+      \textcolor{examplegreen}{\textbf{open - write!}} \\
+    Object in hand    & $\approx 0.10$ &
+      \textcolor{gray}{keep closed}  \\
+    \bottomrule
+  \end{tabular}
+ 
+  \vspace{0.5em}
+  {\small\itshape
+  Subject hasn't changed $\Rightarrow$ no new write needed.\\[2pt]
+  Emotional state is new $\Rightarrow$ permission granted.}
+ 
+\end{column}
+ 
+%% RIGHT: TikZ gate diagram
+\begin{column}{0.44\textwidth}
+ 
+  \begin{block}{Memory Slot Gates}
+    \vspace{6pt}
+    \begin{center}
+    \begin{tikzpicture}[scale=0.88, transform shape,
+      slot/.style={rectangle, rounded corners=3pt,
+        draw=oxfordblue, minimum width=2.4cm, minimum height=0.56cm,
+        font=\small, align=center},
+      gate/.style={rectangle, rounded corners=2pt,
+        minimum width=0.75cm, minimum height=0.50cm,
+        font=\scriptsize\bfseries, align=center},
+      arr/.style={-{Stealth[length=2mm]}, thick}
+    ]
+      %% ── Subject: closed ──────────────────────────────────────
+      \node[slot, fill=gray!12, draw=gray!50] (s1) at (0, 0)
+        {subject identity};
+      \node[gate, draw=gray!60, fill=gray!15, text=gray!70] (g1) at (3.2, 0)
+        {$i_t\!\approx\!0$};
+      \draw[arr, gray!60] (s1.east) -- (g1.west);
+      \draw[arr, gray!50] (g1.east) -- ++(0.5,0)
+        node[right, font=\tiny, text=gray] {no write};
+      \node[font=\scriptsize\itshape, text=gray!70] at (3.2,-0.44)
+        {blocked};
+ 
+      %% ── Emotional: open ──────────────────────────────────────
+      \node[slot, fill=examplegreen!18, draw=examplegreen] (s2) at (0,-1.25)
+        {emotional state};
+      \node[gate, draw=examplegreen, fill=examplegreen!28,
+            text=examplegreen!80!black] (g2) at (3.2,-1.25)
+        {$i_t\!\approx\!1$};
+      \draw[arr, examplegreen] (s2.east) -- (g2.west);
+      \draw[arr, examplegreen] (g2.east) -- ++(0.5,0)
+        node[right, font=\tiny\bfseries, text=examplegreen] {write!};
+      \node[font=\scriptsize\itshape, text=examplegreen] at (3.2,-1.69)
+        {open};
+ 
+      %% ── Object: closed ───────────────────────────────────────
+      \node[slot, fill=gray!12, draw=gray!50] (s3) at (0,-2.5)
+        {object in hand};
+      \node[gate, draw=gray!60, fill=gray!15, text=gray!70] (g3) at (3.2,-2.5)
+        {$i_t\!\approx\!0$};
+      \draw[arr, gray!60] (s3.east) -- (g3.west);
+      \draw[arr, gray!50] (g3.east) -- ++(0.5,0)
+        node[right, font=\tiny, text=gray] {no write};
+      \node[font=\scriptsize\itshape, text=gray!70] at (3.2,-2.94)
+        {blocked};
+ 
+      %% ── Input label ──────────────────────────────────────────
+      \node[font=\scriptsize, text=oxfordblue, align=center]
+        at (0,-3.5) {memory\\slots};
+      \node[font=\scriptsize, text=oxfordblue, align=center]
+        at (3.2,-3.5) {input\\gate};
+ 
+    \end{tikzpicture}
+    \end{center}
+    \vspace{4pt}
+  \end{block}
+ 
+\end{column}
+ 
+\end{columns}
+\end{frame}
+%-----------------------
+\begin{frame}{Candidate Values: ``What Could Be Written?''}
+ 
+\begin{columns}[t]
+ 
+%% LEFT
+\begin{column}{0.49\textwidth}
+ 
+  \begin{defbox}{Candidate Values $\tilde{\bc}_t$}
+    {\small Proposes \textbf{new information} that could be added to the
+    cell state. It is \emph{content}, not a gate the actual values
+    that will (partially) be written, scaled by the input gate $\mathbf{i}_t$.}
+  \end{defbox}
+ 
+  \vspace{0.2em}
+ 
+  \begin{block}{Equation \& Write Step}
+    \vspace{2pt}
+    {\small$\tilde{\bc}_t = \tanh\!\bigl(\bW_c[\bh_{t-1},\bx_t]+\bb_c\bigr)$
+    \quad output $\in[-1,1]^h$}\\[4pt]
+    \[
+      \bc_t = \underbrace{\mathbf{f}_t\!\odot\!\bc_{t-1}}_{\text{forget old}}
+            + \underbrace{\mathbf{i}_t\!\odot\!\tilde{\bc}_t}_{\text{gated write}}
+    \]
+    \vspace{-6pt}
+    {\small $\tilde{\bc}_t$ = \textbf{what} to write;\enspace
+    $\mathbf{i}_t$ = \textbf{how much} gets through.}
+    \vspace{2pt}
+  \end{block}
+ 
+\end{column}
+ 
+%% RIGHT
+\begin{column}{0.47\textwidth}
+ 
+  \begin{alertblock}{Why $\tanh$, Not $\sigma$?}
+    \vspace{3pt}
+    {\small This is \textbf{content}, not a gate.\\[5pt]
+    Values here are \emph{added} to the cell state, so they must be
+    able to push it \textbf{up} (positive) or \textbf{down} (negative).}
+    \vspace{3pt}
+  \end{alertblock}
+ 
+  \vspace{0.2em}
+ 
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lp{4.5cm}@{}}
+    \toprule
+    \textbf{Function} & \textbf{Used for candidate?} \\
+    \midrule
+    $\sigma \in [0,1]$ &
+      Can only \textcolor{accent}{\textbf{increase}} cell state
+      $\to$ monotonically grows \\[2pt]
+    $\tanh \in [-1,1]$ &
+      Can \textcolor{examplegreen}{\textbf{increase or decrease}}
+      $\to$ bounded, stable \\
+    \bottomrule
+  \end{tabular}
+ 
+  \vspace{0.2em}
+ 
+  {\footnotesize\color{oxfordmid}%
+  \textbf{Key:} $\tanh\in[-1,1]$ keeps cell state bounded and encodes signed features:
+  ${>}0$ pushes up;\enspace ${<}0$ pushes down;\enspace ${\approx}0$ no change.}
+ 
+\end{column}
+\end{columns}
+ 
+\end{frame}
+ 
+% ── Candidate Values: Frame 2 ─ Intuition & Example ──────────────────────────
+\begin{frame}{Candidate Values - Intuition \& Example}
+ 
+\begin{columns}[t]
+ 
+%% LEFT: intuition diagram
+\begin{column}{0.48\textwidth}
+ 
+  \begin{block}{How Candidate + Input Gate Interact}
+    \vspace{4pt}
+    \begin{center}
+    \begin{tikzpicture}[scale=0.85, transform shape,
+      box/.style={rectangle, rounded corners=3pt, draw=oxfordblue,
+        minimum width=2.0cm, minimum height=0.55cm,
+        font=\small\bfseries, align=center},
+      op/.style={circle, draw=oxfordblue, fill=white,
+        minimum size=0.52cm, inner sep=0pt, font=\small\bfseries},
+      arr/.style={-{Stealth[length=2mm]}, oxfordblue, thick},
+      lbl/.style={font=\footnotesize, text=black}
+    ]
+      %% tanh candidate box
+      \node[box, fill=cyan!20] (G) at (0,0) {$\tanh$};
+      \node[font=\scriptsize\itshape, text=gray] at (0,-0.45) {Candidate};
+ 
+      %% sigma input gate box
+      \node[box, fill=oxfordlight] (I) at (2.6,0) {$\sigma$};
+      \node[font=\scriptsize\itshape, text=gray] at (2.6,-0.45) {Input gate};
+ 
+      %% multiply operator
+      \node[op] (M) at (1.3, 1.2) {$\odot$};
+ 
+      %% add operator on cell rail
+      \node[op] (A) at (3.8, 2.4) {$+$};
+ 
+      %% cell rail
+      \draw[arr, very thick] (0, 2.4) node[left,lbl]{$\bc_{t-1}$}
+            -- (5.2,2.4) node[right,lbl]{$\bc_t$};
+ 
+      %% arrows
+      \draw[arr] (G.north) -- ++(0,0.3) -- (M.south);
+      \draw[arr] (I.north) -- ++(0,0.3) -- (M.south);
+      \draw[arr] (M.north) -- ++(0,0.5) -- (A.south);
+ 
+      %% connect to cell rail via forget (simplified)
+      \draw[arr] (1.3,2.4) node[above,font=\tiny,text=oxfordblue]
+            {$\odot\mathbf{f}_t$} -- (A.west);
+ 
+      %% labels on wires
+      \node[font=\scriptsize\bfseries, text=examplegreen] at (0.65,0.59)
+            {$\tilde{\bc}_t$};
+      \node[font=\scriptsize\bfseries, text=accent] at (1.95,0.59)
+            {$\mathbf{i}_t$};
+      \node[font=\scriptsize, text=oxfordblue] at (1.3,1.82)
+            {$\mathbf{i}_t\!\odot\!\tilde{\bc}_t$};
+ 
+      %% input
+      \draw[arr] (1.3,-0.9) node[below,lbl]{$[\bh_{t-1};\bx_t]$}
+            -- (1.3,-0.5) -- (G.south -| 1.3,0);
+      \draw[arr] (1.3,-0.5) |- (I.south);
+      \draw[arr] (1.3,-0.5) |- (G.south);
+ 
+    \end{tikzpicture}
+    \end{center}
+    \vspace{2pt}
+  \end{block}
+  \vspace{0.3em}
+ 
+  {\footnotesize\color{oxfordmid}%
+  \textbf{Together:}\enspace
+  $\tilde{\bc}_t$ says \emph{what} direction to push;\enspace
+  $\mathbf{i}_t$ says \emph{how strongly}.\enspace
+  Cell state updated by $\mathbf{i}_t\!\odot\!\tilde{\bc}_t$.}
+\end{column}
+ 
+%% RIGHT: example + tanh comparison
+\begin{column}{0.48\textwidth}
+ 
+  \begin{exampleblock}{Example: Time-Series Trend}
+    \vspace{3pt}
+    {\small Suppose an LSTM is tracking a stock price that has been
+    \textbf{falling} for several steps.}\\[4pt]
+ 
+    {\small The candidate might output:
+    \[
+      \tilde{\bc}_t \approx \begin{bmatrix}-0.7\\+0.3\\-0.5\end{bmatrix}
+    \]}
+    \vspace{-6pt}
+    {\footnotesize
+    \begin{tabular}{@{}ll@{}}
+      $-0.7$ & push ``trend'' dim strongly downward \\
+      $+0.3$ & push ``volatility'' dim slightly upward \\
+      $-0.5$ & reduce another related dim \\
+    \end{tabular}}\\[6pt]
+    \vspace{.2cm}
+    {\small A sigmoid candidate could \emph{never} produce $-0.7$,
+    so the model could not represent a \textbf{decreasing} trend.}
+    \vspace{3pt}
+  \end{exampleblock} 
+\end{column}
+\end{columns} 
+\end{frame}
+%--------------------------Cell state update-----------------
+% ── Cell State Update: Frame 1 ─ Equation & Mechanism ────────────────────────
+\begin{frame}[shrink=12]{Cell State Update: The Heart of the LSTM}
+ 
+\begin{columns}[t]
+ 
+%% LEFT
+\begin{column}{0.49\textwidth}
+ 
+  \begin{defbox}{Cell State Update}
+    {\small The forget gate, input gate, and candidate \textbf{combine}
+    to produce the new cell state in a single line:}
+    \[
+      C_t = \underbrace{f_t \odot C_{t-1}}_{\text{what to keep}}
+          + \underbrace{i_t \odot \tilde{C}_t}_{\text{what to add}}
+    \]
+  \end{defbox}
+ 
+  \vspace{0.3em}
+ 
+  \begin{block}{Two Steps in One Line}
+    \vspace{3pt}
+    {\small
+    \begin{tabular}{@{}lp{5.2cm}@{}}
+      $f_t \odot C_{t-1}$ &
+        Take old memory and \textbf{selectively erase} parts of it \\[5pt]
+      $i_t \odot \tilde{C}_t$ &
+        Take proposed new content and \textbf{selectively allow}
+        parts of it through \\[5pt]
+      Sum &
+        New memory = \textit{``what we kept''} $+$ \textit{``what we added''}
+    \end{tabular}}
+    \vspace{3pt}
+  \end{block}
+  \vspace{0.2em}
+  {\footnotesize\color{oxfordmid}
+  $f_t\!\odot\!C_{t-1}$: erase old\enspace$+$\enspace$i_t\!\odot\!\tilde{C}_t$: write new}
+ 
+ 
+\end{column}
+ 
+%% RIGHT
+\begin{column}{0.47\textwidth}
+ 
+  \begin{idea}
+    {\small This single line is the \textbf{heart of the LSTM}:
+    old information is selectively \textbf{kept};
+    new information is selectively \textbf{added}.}
+  \end{idea}
+ 
+  \vspace{0.3em}
+ 
+ 
+ 
+  \begin{remarkbox}
+    {\small \textbf{Why addition protects gradients:}
+    {\small The \textbf{addition} (not multiplication) across time steps is
+    what protects gradients from vanishing over long sequences.\\[4pt]
+    During backprop, the gradient of $\bc_t$ w.r.t.\ $\bc_{t-1}$
+    passes through $+$ unchanged so no repeated squashing.}}
+  \end{remarkbox}
+ 
+\end{column}
+\end{columns}
+ 
+\end{frame}
+ 
+% ── Cell State Update: Frame 2 ─ Numerical Example ───────────────────────────
+\begin{frame}[shrink=12]{Cell State Update - Numerical Example}
+ 
+\vspace{-0.1em}
+{\small Given:
+$\;\tilde{C}_t=[0.9,\;{-0.7},\;0.3,\;0.6]$,\quad
+$i_t=[0.0,\;0.8,\;0.0,\;1.0]$,\quad
+$f_t\!\odot\!C_{t-1}=[2.0,\;0.0,\;0.72,\;1.55]$}
+ 
+\vspace{0.25em}
+ 
+%% ── Three-column result display ─────────────────────────────────────────────
+\begin{columns}[t]
+ 
+  \begin{column}{0.30\textwidth}
+    \begin{alertblock}{Gated write: $i_t\!\odot\!\tilde{C}_t$}
+      \vspace{3pt}
+      \[
+        \begin{bmatrix}0.0\\0.8\\0.0\\1.0\end{bmatrix}
+        \odot
+        \begin{bmatrix}0.9\\{-0.7}\\0.3\\0.6\end{bmatrix}
+        =
+        \begin{bmatrix}0.0\\{-0.56}\\0.0\\0.6\end{bmatrix}
+      \]
+      \vspace{2pt}
+    \end{alertblock}
+  \end{column}
+ 
+  \begin{column}{0.34\textwidth}
+    \begin{exampleblock}{New cell: $f_t\!\odot\!C_{t-1} + i_t\!\odot\!\tilde{C}_t$}
+      \vspace{3pt}
+      \[
+        \begin{bmatrix}2.0\\0.0\\0.72\\1.55\end{bmatrix}
+        +
+        \begin{bmatrix}0.0\\{-0.56}\\0.0\\0.6\end{bmatrix}
+        =
+        \begin{bmatrix}2.0\\{-0.56}\\0.72\\2.15\end{bmatrix}
+      \]
+      \vspace{2pt}
+    \end{exampleblock}
+  \end{column}
+ 
+  \begin{column}{0.30\textwidth}
+    \begin{block}{Dimension Behaviour}
+      \vspace{3pt}{\footnotesize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{@{}cl@{}}
+        \textbf{Dim} & \textbf{Operation} \\
+        \midrule
+        0 & kept old, no write \\
+          & \textcolor{oxfordblue}{\textit{pure long-term}} \\[2pt]
+        1 & erased old, wrote new \\
+          & \textcolor{accent}{\textit{replacement}} \\[2pt]
+        2 & kept old, no write \\
+          & \textcolor{oxfordblue}{\textit{carried forward}} \\[2pt]
+        3 & faded old + new \\
+          & \textcolor{examplegreen}{\textit{blended}}
+      \end{tabular}}
+      \vspace{3pt}
+    \end{block}
+  \end{column}
+ 
+\end{columns}
+ 
+%\vspace{0.3em}
+ 
+%% ── Bottom: per-dim interpretation bars ─────────────────────────────────────
+\begin{center}
+\begin{tikzpicture}[scale=0.80, transform shape,
+  lbl/.style={font=\scriptsize, text=oxfordblue},
+  vlbl/.style={font=\tiny}]
+ 
+  \foreach \d/\kept/\added/\res/\op in {
+    0/2.0/0.0/2.0/long-term,
+    1/0.0/-0.56/-0.56/replace,
+    2/0.72/0.0/0.72/carry,
+    3/1.55/0.6/2.15/blend}{
+ 
+    \pgfmathsetmacro{\xoff}{\d*3.4}
+ 
+    % kept bar (blue)
+    \pgfmathsetmacro{\kh}{abs(\kept)*0.45}
+    \fill[oxfordlight, draw=oxfordblue, thin]
+      (\xoff,0) rectangle (\xoff+0.65,\kh);
+    \node[vlbl,text=oxfordblue] at (\xoff+0.325,\kh+0.12) {\kept};
+ 
+    % added bar (green/orange depending on sign)
+    \pgfmathsetmacro{\ah}{abs(\added)*0.45}
+    \fill[examplegreen!30, draw=examplegreen, thin]
+      (\xoff+0.75,0) rectangle (\xoff+1.4,\ah);
+    \node[vlbl,text=examplegreen!70!black] at (\xoff+1.075,\ah+0.12) {\added};
+ 
+    % label
+    \node[lbl] at (\xoff+0.7,-0.25) {dim \d};
+    \node[font=\tiny\itshape,text=gray] at (\xoff+0.7,-0.48) {\op};
+  }
+ 
+  % axis
+  \draw[oxfordblue,thin] (0,0) -- (11.6,0);
+ 
+  % legend
+  \fill[oxfordlight,draw=oxfordblue,thin] (12.0,0.7) rectangle (12.35,0.95);
+  \node[right,font=\tiny] at (12.37,0.825) {kept};
+  \fill[examplegreen!30,draw=examplegreen,thin] (12.0,0.35) rectangle (12.35,0.60);
+  \node[right,font=\tiny] at (12.37,0.475) {added}; 
+\end{tikzpicture}
+\end{center}
+
+{\footnotesize\color{blue}\itshape
+Four different memory operations happen \textbf{in parallel} within the same cell:
+long-term keep $\cdot$ replacement $\cdot$ carry-forward $\cdot$ blended update.}
+ 
+\end{frame}
+%-----------------------
+
+%--------------Output gate -``what should I expose right now?''------------
+\begin{frame}[shrink=12]{The Output Gate: ``What Should I Expose Right Now?''}
+ 
+\begin{columns}[t]
+ 
+%% LEFT
+\begin{column}{0.49\textwidth}
+ 
+  \begin{defbox}{Output Gate}
+    {\small The output gate is the LSTM's \textbf{filter on what to expose}.
+    The cell state $\bc_t$ holds everything the model has decided to remember,
+    but not all of it is relevant right now. The output gate decides which
+    parts are read out as the hidden state $\bh_t$.}
+  \end{defbox}
+ 
+ 
+  \begin{block}{Equations}
+   
+    \[
+      \mathbf{o}_t = \sigma\!\bigl(\bW_o[\bh_{t-1},\bx_t]+\bb_o\bigr)
+    \]
+    \[
+      \bh_t = \mathbf{o}_t \odot \tanh(\bc_t)
+    \]
+    
+    {\small $\mathbf{o}_t \in[0,1]^h$;\enspace $\bh_t$ flows to next layer and next step's gates.}\\
+    \vspace{0.1cm}
+{\small
+\textbf{1.} $\tanh(\bc_t)\!\in\![-1,1]$: bounds $\bc_t$, prevents $\bh_t$ exploding.\\[1pt]
+\textbf{2.} $\mathbf{o}_t\!\odot$: $o_t[j]{=}1$ exposes;\; $o_t[j]{=}0$ hides.}
+\vspace{2pt}
+  \end{block} 
+\end{column}
+ 
+%% RIGHT
+\begin{column}{0.47\textwidth}
+ 
+  \begin{block}{Gate Behaviour}
+    \vspace{3pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}cl@{}}
+      $o_t[j] = 0$ & dim $j$ \textbf{hidden} from output \\[2pt]
+      $o_t[j] = 1$ & dim $j$ \textbf{fully exposed} \\[2pt]
+      $o_t[j] \in(0,1)$ & partial exposure (soft filter)
+    \end{tabular}
+    \vspace{3pt}
+  \end{block}
+ 
+  \vspace{0.25em}
+ 
+ 
+\begin{remarkbox}
+{\small \textbf{Key advantage:} information can be stored
+\emph{silently} in $\bc_t$ and revealed only when relevant.}
+\end{remarkbox}
+ 
+\end{column}
+\end{columns}
+\end{frame}
+ 
+% ══════════════════════════════════════════════════════════════════════════════
+% SLIDE 2 — Output Gate: Numerical Example
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{frame}[shrink=12]{Output Gate - Numerical Example}
+\begin{columns}[t]
+ 
+% ── Left ──────────────────────────────────────────────────────────────────────
+\begin{column}{0.48\textwidth}
+ 
+\begin{block}{Given}
+\vspace{3pt}
+\[
+  \tanh(\bc_t) =
+  \begin{bmatrix}0.9\\[2pt]-0.4\\[2pt]0.7\end{bmatrix},
+  \qquad
+  \mathbf{o}_t =
+  \begin{bmatrix}1.0\\[2pt]0.2\\[2pt]0.0\end{bmatrix}
+\]
+\vspace{-2pt}
+\end{block}
+ 
+\vspace{0.3em}
+ 
+\begin{block}{Compute $\bh_t = \mathbf{o}_t \odot \tanh(\bc_t)$}
+\vspace{3pt}
+\[
+  \bh_t =
+  \begin{bmatrix}1.0\\[2pt]0.2\\[2pt]0.0\end{bmatrix}
+  \odot
+  \begin{bmatrix}0.9\\[2pt]-0.4\\[2pt]0.7\end{bmatrix}
+  =
+  \begin{bmatrix}0.9\\[2pt]-0.08\\[2pt]0.0\end{bmatrix}
+\]
+\vspace{-2pt}
+\end{block}
+ 
+
+ 
+\end{column}
+ 
+% ── Right ─────────────────────────────────────────────────────────────────────
+\begin{column}{0.48\textwidth}
+ 
+\begin{block}{Before vs.\ After Output Gate}
+\vspace{6pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.85, transform shape,
+  lbl/.style={font=\scriptsize, text=oxfordblue},
+  vlbl/.style={font=\tiny}]
+ 
+  \draw[oxfordblue, thin] (-0.1,0) -- (7.8,0);
+ 
+  %% Dim 0: tanh=0.9, ht=0.9
+  \fill[oxfordlight, draw=oxfordblue, thin] (0.0,0) rectangle (0.65,1.98);
+  \node[vlbl,text=oxfordblue]  at (0.32,2.12) {$0.9$};
+  \fill[examplegreen!35,draw=examplegreen,thin] (0.75,0) rectangle (1.40,1.98);
+  \node[vlbl,text=examplegreen] at (1.07,2.12) {$0.9$};
+  \node[lbl] at (0.70,-0.22) {dim 0};
+ 
+  %% Dim 1: tanh=-0.4, ht=-0.08
+  \fill[oxfordlight,draw=oxfordblue,thin] (2.5,0) rectangle (3.15,-0.88);
+  \node[vlbl,text=oxfordblue]  at (2.82,-1.02) {$-0.4$};
+  \fill[accent!35,draw=accent,thin]        (3.25,0) rectangle (3.90,-0.18);
+  \node[vlbl,text=accent]       at (3.57,-0.33) {$-0.08$};
+  \node[lbl] at (3.20,-1.22) {dim 1};
+ 
+  %% Dim 2: tanh=0.7, ht=0
+  \fill[oxfordlight,draw=oxfordblue,thin] (5.0,0) rectangle (5.65,1.54);
+  \node[vlbl,text=oxfordblue]  at (5.32,1.68) {$0.7$};
+  \fill[gray!25,draw=gray,thin]            (5.75,0) rectangle (6.40,0.01);
+  \node[vlbl,text=gray]         at (6.07,0.18)  {$0$};
+  \node[lbl] at (5.70,-0.22) {dim 2};
+ 
+  %% Legend
+  \fill[oxfordlight,draw=oxfordblue,thin]  (0.0,-1.8) rectangle (0.35,-1.55);
+  \node[right,font=\tiny] at (0.38,-1.67) {$\tanh(\bc_t)$};
+  \fill[examplegreen!35,draw=examplegreen,thin] (0.0,-2.1) rectangle (0.35,-1.85);
+  \node[right,font=\tiny] at (0.38,-1.97) {$\bh_t$ (after gate)};
+ 
+\end{tikzpicture}
+\end{center}
+\vspace{4pt}
+\end{block}
+ \vspace{0.2em}
+ 
+{\small
+Dim 0 ($0.9$): \textcolor{examplegreen}{\textbf{fully exposed}}\enspace\\
+Dim 1 ($-0.08$): \textcolor{accent}{\textbf{partial}}\enspace\\
+Dim 2 ($0$): \textcolor{gray}{\textbf{hidden}}\\[2pt]
+The output gate \textbf{selectively reveals} useful information.}
+\end{column}
+\end{columns}
+\end{frame}
+ 
+ 
+% ══════════════════════════════════════════════════════════════════════════════
+% SLIDE 3 — Output Gate: Language Example
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{frame}[shrink=12]{Output Gate - Language Example: Subject--Verb Agreement}
+ 
+{\small\textbf{Sentence:} ``The keys to the cabinet \underline{\hspace{1.3cm}}''
+\quad The LSTM must know the subject is \textbf{plural} (keys), not singular (cabinet).}
+ 
+\begin{columns}[t]
+ 
+% ── Left ──────────────────────────────────────────────────────────────────────
+\begin{column}{0.48\textwidth}
+ 
+\begin{block}{Step 1 --- Cell State \& $\tanh$ Squash}
+\vspace{2pt}
+{\footnotesize
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lllp{2.8cm}@{}}
+  \textbf{Dim} & $\bc_t$ & $\tanh(\bc_t)$ & \textbf{Meaning} \\
+  \midrule
+  0 & $+2.3$ & $+0.98$ & subject is plural \\
+  1 & $-1.8$ & $-0.95$ & recent noun singular (cabinet) \\
+  2 & $+0.5$ & $+0.46$ & topic is ``storage'' \\
+\end{tabular}}
+\vspace{2pt}
+\end{block}
+ 
+
+ 
+\begin{alertblock}{Step 2 - Output Gate $\mathbf{o}_t$ (well-trained)}
+\vspace{2pt}
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+  $o_t[0]\approx 0.97$ & \textcolor{examplegreen}{\textbf{expose}}   & subject info needed \\
+  $o_t[1]\approx 0.05$ & \textcolor{gray}{\textbf{suppress}}         & cabinet would mislead \\
+  $o_t[2]\approx 0.30$ & \textcolor{accent}{\textbf{partial}}        & mild topic context \\
+\end{tabular}}
+\vspace{2pt}
+\end{alertblock}
+ 
+\vspace{0.14em}
+ 
+\begin{exampleblock}{Step 3 - $\bh_t = \mathbf{o}_t \odot \tanh(\bc_t)$}
+\vspace{1pt}{\footnotesize
+$\mathbf{+0.95}$ \textcolor{examplegreen}{plural signal}\enspace
+$\mathbf{-0.05}$ \textcolor{gray}{cabinet silenced}\enspace
+$\mathbf{+0.14}$ \textcolor{accent}{mild topic}}
+\vspace{1pt}
+\end{exampleblock}
+ 
+\end{column}
+ 
+% ── Right ─────────────────────────────────────────────────────────────────────
+\begin{column}{0.48\textwidth}
+ 
+\begin{block}{Summary Table}
+{\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}ccccc@{}}
+  \toprule
+  Dim & $\bc_t$ & $\tanh$ & $o_t$ & $h_t$ \\
+  \midrule
+  0 & $+2.3$ & $+0.98$ & $0.97$ & $+0.95$ \\
+  1 & $-1.8$ & $-0.95$ & $0.05$ & $-0.05$ \\
+  2 & $+0.5$ & $+0.46$ & $0.30$ & $+0.14$ \\
+  \bottomrule
+\end{tabular}}
+\end{block}
+ 
+ 
+\begin{idea}
+{\small $h_t[0]\!\approx\!+0.95$ gives a strong \textbf{``plural subject''}
+signal $\Rightarrow$ predicts \textbf{``are''} not \textbf{``is''}.}
+\end{idea}
+
+\begin{remarkbox}
+{\small $\bc_t[1]=-1.8$ \textbf{stays stored}; only exposure suppressed.\\
+\textbf{Store silently, reveal when relevant} --- LSTM's key advantage.}
+\end{remarkbox}
+ 
+ 
+\end{column}
+\end{columns}
+ 
+\end{frame}
+%-------------------------Summaary Table-----------------
+\begin{frame}[shrink=10]{Summary}
+
+\renewcommand{\arraystretch}{1.4}
+
+ \begin{tabular}{l l l l l}\hline
+     \textbf{Gate} &\textbf{Activation}& \textbf{Output range} &\textbf{Purpose}& \textbf{Applied to }  \\ \hline
+     Forget $f_t$ & $\sigma$ & $[0,1]$ & Erase old info& $c_{t-1}$\\
+      Input $i_t$ & $\sigma$ & $[0,1]$ & Filter new info & Candidate $\tilde{c_t}$\\ 
+       Candidate $\tilde{c_t}$& $\tanh$ & $[-1,1]$ & Propose new info & combined with ${i_t}$\\
+       Output $o_t$& $\sigma$ & $[0,1]$ & Filter what to expose & $\tanh{c_t}$\\ \hline      
+ \end{tabular}
+
+ \begin{block}{Why do we use $\tanh(c_t)$ instead of $c_t$}
+ Because the cell state $c_t$ can become very large, and we want the hidden state $h_t$ (the actual output) to be bounded between -1 and 1.\\
+ The tanh function squashes the memory values:
+ \[\tanh(c_t)\in [-1,1]\]
+     
+ \end{block}
+ \begin{idea}
+The cell state $\bc_t$ is the LSTM's \emph{long-term memory}. The hidden state $\bh_t$ is a \emph{filtered, task-relevant view} of it. The gates are learned functions of context that decide, at each step, what to forget, what to write, and what to reveal.
+\end{idea}
+    
+\end{frame}
+%------------------------Back Propagation---------------
+\begin{frame}[shrink=12]{LSTM Backpropagation with Chain Rule}
+ %   To work out the gradients, we first need the forward equations, then apply the chain rule backward through time.\\
+    \begin{exampleblock}{Forward Pass (single time step) $t: 1 \rightarrow T$ }
+        At time step $t$, with input $x_t$, previous hidden state $h_{t-1}$, and previous cell state $c_{t-1}$, define the concatenation $z_t=[h_{t-1},x_t]$. 
+\begin{align*}
+a^f_t &= W_f z_t + b_f, & f_t &= \sigma(a^f_t) &(
+\text{forget gate)}, \\
+a^i_t &= W_i z_t + b_i, & i_t &= \sigma(a^i_t) &(
+\text{input gate)} , \\
+a^c_t &= W_c z_t + b_c, & \tilde{c}_t &= \tanh(a^c_t) &(
+\text{candidate cell}), \\
+c_t &= f_t \odot c_{t-1} + i_t \odot \tilde{c}_t ~~(
+\text{cell state}),&     & & \\
+a^o_t &= W_o z_t + b_o, & o_t &= \sigma(a^o_t)&(
+\text{output gate)}, \\
+h_t &= o_t \odot \tanh(c_t) ~~(
+\text{hidden state})& & &
+\end{align*}
+\textbf{Output Layer}:
+\[\hat{y_t} =g(u_t) \quad (\text{output}), \quad u_t=W_y h_t + b_y\]
+    \end{exampleblock}
+{ \footnotesize \color{oxfordmid} Where $W_y \in \R^{k \times h} $ is the output weight matrix , $b_y \in \R^{k }$ bias and $g(.)$ is the activation function which can be softmax (classification), Linear (Regression) and Sigmoid (binary classification).}    
+\end{frame}
+%-----------------
+\begin{frame}{LSTM Backpropagation Chain}
+
+\begin{columns}[T]
+
+% Left column
+\column{0.43\textwidth}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/lstm chain.PNG}
+\end{figure}
+
+% Right column
+\column{0.55\textwidth}
+
+\small
+\begin{exampleblock}{\small Output layer Gradient}
+{\small
+The path is \[ \bW_y, ~\bb_y \rightarrow u_t \rightarrow \cl_t\]
+Since $\bW_y$ and $\bb_y$ are shared across all time steps
+      \[ \frac{\partial \cl}{\partial \bW_y} =\sum_{t=1}^T\delta u_t  h_t^T, ~\frac{\partial \cl}{\partial \bb_y}=\sum_{t=1}^T\delta u_t\] where \[\delta u_t=\frac{\partial \cl_t}{\partial u_t}\]}   
+\end{exampleblock}
+\end{columns}
+\end{frame}
+%-----------------
+\begin{frame}[shrink=12]{}
+\begin{block}{Gradient w.r.t Hidden State $\delta h_t$}
+\[  \fp{\mathcal{L}}{h_t}= \underbrace{\fp{ \mathcal{L}}{ h_t}}_{\text{current output at } t} + \underbrace{\fp{ \mathcal{L}}{ h_t}^{future}}_{\text{from $t+1$ via gates}}\]
+    \[\boxed{\delta h_t=\begin{cases}
+      W_y^T \delta u_t + \sum_{\star \in \{ f,i,o,c\}}( W_\star)^T ~ \delta a_{t+1}^\star &  for ~ 1\le t \le T-1\\
+      W_y^T \delta u_T & for ~ t=T
+    \end{cases}}\]
+\end{block}
+
+\begin{block}{Gradient w.r.t cell gate $\delta c_t$}
+\textbf{Path 1 - Through Current Hidden State: }
+$c_t \rightarrow h_t\rightarrow \cl_t$ \\
+\textbf{Path 2 - Through Future Memory: }
+$c_t \rightarrow c_{t+1} \rightarrow c_{t+2} \rightarrow \hdots \rightarrow \cl$ 
+\[\frac{\partial \cl}{\partial c_t}= \underset{via~ current ~ state}{\underbrace{\fp{\cl}{h_t} . \fp{h_t}{c_t}}} + \underset{via~ next ~ state}{\underbrace{\fp{\cl}{c_{t+1}} . \fp{c_{t+1}}{c_t}}}\]
+\[ \boxed{\delta c_t=\delta h_t \odot o_t \odot (1- \tanh^2(c_t)) +\delta c_{t+1} \odot f_{t+1}}\]
+\end{block}
+\end{frame}
+%------------------
+\begin{frame}[shrink=12]{LSTM Gate Gradients}
+
+\begin{columns}[T]
+
+% Left column
+\column{0.48\textwidth}
+
+\begin{block}{Gradient Through $c_t = f_t\odot c_{t-1} + i_t \odot \tilde{c}_t$}
+
+Path:
+\[
+f_t,\; i_t,\; \tilde{c}_t \rightarrow c_t \rightarrow \mathcal{L}
+\]
+
+\begin{itemize}
+    \item \textbf{Forget Gate Gradient}
+    \[
+    \boxed{\delta f_t=\delta c_t\odot c_{t-1}}
+    \]
+
+    \item \textbf{Input Gate Gradient}
+    \[
+    \boxed{\delta i_t=\delta c_t\odot \tilde{c}_t}
+    \]
+
+    \item \textbf{Candidate Cell Gradient}
+    \[
+    \boxed{\delta \tilde{c}_t=\delta c_t\odot i_t}
+    \]
+\end{itemize}
+
+\end{block}
+
+% Right column
+\column{0.4\textwidth}
+
+\begin{block}{Output Gate Gradient}
+
+Path:
+\[
+o_t \rightarrow h_t \rightarrow \mathcal{L}
+\]
+
+\[
+\boxed{\delta o_t=
+\delta h_t \odot \tanh(c_t)}
+\]
+\end{block}
+
+\begin{block}{Pre-activation Gradient}
+       \begin{equation*}
+    \boxed{\delta a_t^f= \delta f_t \odot f_t \odot (1-f_t) }
+\end{equation*}
+\begin{equation*}
+    \boxed{\delta a^i_t = \delta i_t \odot i_t \odot (1-i_t) }
+\end{equation*}
+\begin{equation*}
+    \boxed{\delta a^o_t = \delta o_t \odot o_t \odot (1-o_t)}
+\end{equation*}
+\begin{equation*}
+    \boxed{\delta a^c_t = \delta \tilde{c_t} \odot(1-\tilde{c_t}^{\odot^2})}
+\end{equation*}
+   \end{block} 
+
+\end{columns}
+
+\end{frame}
+%------------------------
+\begin{frame}[shrink=12]{LSTM Parameter Gradients}
+
+\begin{columns}[T]
+
+%--------------------------------
+\column{0.48\textwidth}
+
+\begin{exampleblock}{Gradient w.r.t. Weights}
+
+\[
+a_t^\star = W_\star z_t + b_\star,
+\qquad
+\star \in \{f,i,o,c\}
+\]
+
+\[
+\boxed{
+\delta W_\star
+=
+\sum_{t=1}^{T}
+\delta a_t^\star z_t^{T}
+}
+\]
+
+\[
+\boxed{
+\delta b_\star
+=
+\sum_{t=1}^{T}
+\delta a_t^\star
+}
+\]
+
+\end{exampleblock}
+
+%--------------------------------
+\column{0.52\textwidth}
+
+\begin{block}{Gradient w.r.t. Concatenated Input $z_t$}
+
+\[
+a_t^\star=W_\star z_t+b_\star,
+\qquad
+\star\in\{f,i,o,c\}
+\]
+
+Path:
+
+\[
+z_t \rightarrow a_t^\star \rightarrow \mathcal{L}
+\]
+
+Since $z_t$ feeds all four gates,
+
+\[
+\frac{\partial \mathcal{L}}{\partial z_t}
+=
+\sum_{\star\in\{f,i,o,c\}}
+\left.
+\frac{\partial \mathcal{L}}{\partial z_t}
+\right|_{\star}
+\]
+
+\[
+\boxed{
+\delta z_t
+=
+W_f^T\delta a_t^f
++
+W_i^T\delta a_t^i
++
+W_o^T\delta a_t^o
++
+W_c^T\delta a_t^c
+}
+\]
+
+\end{block}
+
+\end{columns}
+\begin{remarkbox}
+Since $z_t= [h_{t-1};x_t]$
+    \[ \delta h_{t-1}=[\delta z_t]_{1:h}, ~ \delta x_t= [\delta z_t]_{h+1:h+d}\]
+\end{remarkbox}
+\end{frame}
+%----------------GRU------------
+\begin{frame}
+ \begin{center}
+{\colorbox{oxfordblue}{\parbox{0.86\textwidth}{\centering\vspace{8pt}%
+{\Large\bfseries\color{white} Gated Recurrent Unit (GRU)}\\[4pt]
+{\small\color{oxfordlight} Architecture, Gates, and Comparison with LSTM}%
+\vspace{8pt}}}}
+\end{center}   
+\end{frame}
+%---------------------
+% ══════════════════════════════════════════════════════════════════════════════
+%  FRAME 1 — What is a GRU?
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{frame}[shrink=12]{What is a GRU?}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{defbox}{Gated Recurrent Unit}
+  A \textbf{GRU} is a recurrent neural network architecture that models
+  sequential data by \emph{selectively} remembering or forgetting information
+  at each time step using learned gating mechanisms.
+\end{defbox}
+\vspace{0.4em}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Introduced as a simpler alternative to LSTM
+  \item Replaces the \emph{separate} cell state and hidden state of LSTM
+        with a \textbf{single} hidden representation $\bh_t$
+  \item Controls information flow with \textbf{two} gates instead of three
+  \item Fewer parameters $\;\Rightarrow\;$ faster training, lower memory cost
+  \item Widely used in NLP, speech, and time-series tasks
+\end{itemize}
+\vspace{0.3em}
+
+ 
+\column{0.42\textwidth}
+\begin{center}
+\begin{tikzpicture}[node distance=0.7cm]
+  \node[grubox, minimum width=1cm] (ht1) {$\bh_{t-1}$};
+  \node[io, below=0.55cm of ht1]    (xt)  {$\bx_t$};
+  \node[gatebox, right=1cm of ht1, yshift=-0.55cm,
+        minimum width=1.5cm, minimum height=1.5cm,
+        align=center] (cell) {GRU\\cell};
+  \node[grubox, minimum width=1.6cm, right=1cm of cell] (ht) {$\bh_t$};
+  \draw[flow] (ht1.east) -- (cell.west|-ht1.east);
+  \draw[flow] (xt.east)  -- (cell.west|-xt.east);
+  \draw[flow] (cell.east) -- (ht.west);
+  \node[font=\tiny, text=oxfordblue, below=0.2cm of cell]
+        {past $+$ input $\;\to\;$ new state};
+\end{tikzpicture}
+\end{center}
+\small\textit{GRU maps past memory $h_{t-1}$ and current input $x_t$ to new state $h_t$}
+
+\begin{exbox}{Intuition}
+  Think of GRU as a smart filter: at each step it decides
+  \emph{what to keep} from the past and \emph{what new information}
+  to write into memory.
+\end{exbox}
+\begin{remarkbox}
+  GRU achieves comparable accuracy to LSTM on many tasks, especially when
+  data is limited or sequences are moderate in length.
+\end{remarkbox}
+\end{columns}
+\end{frame}
+%--------------------
+% ══════════════════════════════════════════════════════════════════════════════
+%  FRAME 2 — GRU vs. LSTM
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{frame}[shrink=12]{GRU vs.\ LSTM --- Key Structural Differences}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{LSTM (Long Short-Term Memory)}
+  Maintains \textbf{two} separate states:
+  \begin{enumerate}\setlength\itemsep{3pt}
+    \item Cell state $\bc_t$ \;(long-term memory)
+    \item Hidden state $\bh_t$ (short-term / output)
+  \end{enumerate}
+  Uses \textbf{three} gates:
+  \begin{itemize}
+    \item Forget gate $\mathbf{f}_t$
+    \item Input gate $\mathbf{i}_t$
+    \item Output gate $\mathbf{o}_t$
+  \end{itemize}
+\end{block}
+ 
+\column{0.48\textwidth}
+\begin{alertblock}{GRU (Gated Recurrent Unit)}
+  Merges cell + hidden state into a \textbf{single} $\bh_t$.\\[4pt]
+  Uses \textbf{two} gates only:
+  \begin{enumerate}\setlength\itemsep{3pt}
+    \item Reset gate $\mathbf{r}_t$
+    \item Update gate $\mathbf{z}_t$
+  \end{enumerate}
+  No separate output gate; $\bh_t$ is used directly as output.
+\end{alertblock}
+\end{columns}
+
+\begin{center}
+\renewcommand{\arraystretch}{1}
+\small
+\rowcolors{2}{oxfordlight}{white}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Property} & \textbf{LSTM} & \textbf{GRU} \\
+\midrule
+Internal states & 2 ($\bc_t$, $\bh_t$) & 1 ($\bh_t$) \\
+Number of gates & 3 & 2 \\
+Training speed & Slower & Faster \\
+Memory usage & Higher & Lower \\
+Typical advantage & Long sequences & Short/medium sequences \\
+\bottomrule
+\end{tabular}
+\end{center}
+ 
+\vspace{0.3em}
+\begin{idea}
+  Because of this simpler structure, GRU has \textbf{25\% fewer parameters}
+  per unit than LSTM, leading to faster training and lower computational cost
+  with comparable performance.
+\end{idea}
+\end{frame}
+
+%----------------------
+
+%------------------------
+\begin{frame}[shrink=12]{GRU Architecture}
+ 
+\begin{columns}[T]
+ 
+% ── LEFT: diagram ─────────────────────────────────────────────────────────────
+\column{0.46\textwidth}
+\vspace{0.15cm}
+\begin{figure}
+    \centering
+    \includegraphics[width=1.1\linewidth]{figures/gru.png}
+    %\caption{Caption}
+    \label{fig:placeholder}
+\end{figure}
+ 
+% ── RIGHT: equations ──────────────────────────────────────────────────────────
+\column{0.55\textwidth}
+\vspace{0.1cm}
+ 
+\begin{block}{Forward Equations}
+\vspace{2pt}
+{\footnotesize Given input $x_t$ and previous hidden state $h_{t-1}$.}
+\vspace{4pt}
+ 
+\renewcommand{\arraystretch}{1.5}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l@{\quad}p{2cm}@{}}
+  \rowcolor{rowZ}
+  $z_t = \sigma(W_z x_t + U_z h_{t-1} + b_z)$
+    & \textcolor{accent}{\footnotesize\bfseries Update gate} \\[1pt]
+  \rowcolor{rowR}
+  $r_t = \sigma(W_r x_t + U_r h_{t-1} + b_r)$
+    & \textcolor{accent}{\footnotesize\bfseries Reset gate} \\[1pt]
+  \rowcolor{rowH}
+  $\tilde{h}_t = \tanh(W_h x_t + U_h(r_t \odot h_{t-1}) + b_h)$
+    & \textcolor{examplegreen}{\footnotesize\bfseries Candidate state} \\[1pt]
+  \rowcolor{rowF}
+  $h_t = (1-z_t)\odot h_{t-1} + z_t \odot \tilde{h}_t$
+    & \textcolor{oxfordmid}{\footnotesize\bfseries Final state} \\[1pt]
+  \rowcolor{rowO}
+  $o_t = W_y h_t + b_y$, \quad $\hat{y}_t = \phi(o_t)$
+    & \textcolor{oxfordblue}{\footnotesize\bfseries Output} \\
+\end{tabular}
+\vspace{2pt}
+\end{block}
+ 
+\vspace{0.3em}
+\begin{remarkbox}
+  \footnotesize
+  $\odot$ = element-wise (Hadamard) product;\;
+  $\sigma$ squashes to $(0,1)$;\;
+  $\tanh$ squashes to $(-1,1)$.\;
+  The update gate $z_t$ \emph{interpolates} between old and new state.
+\end{remarkbox}
+\end{columns}
+\end{frame}
+%---------------------
+% ── GRU Learnable Parameters frame ──────────────────────────────────────────
+\begin{frame}[shrink=12]{GRU Learnable Parameters}
+ 
+\begin{columns}[T]
+ 
+%% ── LEFT: narrative + key-idea ──────────────────────────────────────────────
+\column{0.44\textwidth}
+\vspace{0.2em}
+ 
+\begin{block}{Parameter Flow}
+\vspace{3pt}
+{\small
+The input $x_t$ flows into \textbf{all three} gate/state computations
+along weight matrices $\bW_r,\bW_z,\bW_h$ and output weight $\bW_y$.
+ 
+\vspace{5pt}
+The previous hidden state $h_{t-1}$ flows into all three along
+recurrent weight matrices $\bU_r,\bU_z,\bU_h$.
+ 
+\vspace{5pt}
+This gives \textbf{seven weight matrices} and \textbf{four bias vectors},
+all \emph{shared across every time step}.
+}
+\end{block}
+ 
+\begin{remarkbox}
+  \footnotesize
+  Parameters are \textbf{reused at every time step} the same
+  $\bW,\bU,\bb$ apply to all positions in the sequence.
+  This is the essence of \emph{weight sharing} in RNNs.
+\end{remarkbox}
+ 
+%% ── RIGHT: parameter table ──────────────────────────────────────────────────
+\column{0.55\textwidth}
+\vspace{0.2em}
+ 
+\begin{block}{Parameter Table}
+\vspace{2pt}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.cm} p{2.1cm} p{1.9cm}}
+\rowcolor{headblue!50}
+\textbf{Parameter} & \textbf{Dimension} & \textbf{Role}\\
+\hline
+\rowcolor{rowWx}
+$\bW_z,\bW_r,\bW_h$ & $h \times d$ & {\footnotesize input wts} \\
+\rowcolor{rowUh}
+$\bU_z,\bU_r,\bU_h$ & $h \times h$ & {\footnotesize recur. wts} \\
+\rowcolor{rowBias}
+$\bb_z,\bb_r,\bb_h$ & $h \times 1$   & {\footnotesize gate biases} \\
+\rowcolor{rowWy}
+$\bW_y$              & $k \times h$ & {\footnotesize output wt} \\
+\rowcolor{rowBy}
+$\bb_y$              & $k \times 1$   & {\footnotesize output bias} \\
+\hline
+\end{tabular}
+\vspace{2pt}
+ 
+{\footnotesize $d$=input dim,\; $h$=hidden dim,\; $k$=output dim.}
+\vspace{1pt}
+\end{block}
+ 
+\vspace{0.28em}
+\begin{exampleblock}{Total parameter count}
+\vspace{0pt}
+{\small
+\[
+  \underbrace{3\,h(d+h)}_{\text{gates}+\text{cand.}}
+  +\underbrace{3\,h}_{\text{biases}}
+  +\underbrace{k(h+1)}_{\text{output}}
+\]
+}
+
+{\scriptsize GRU: \textbf{25\% fewer} params than LSTM }
+\vspace{0pt}
+\end{exampleblock}
+ 
+\vspace{0.2em}
+{\footnotesize\color{oxfordmid}\textit{All 7 matrices and 4 bias vectors are learned jointly via back-propagation through time (BPTT).}}
+\end{columns}
+\end{frame}
+%------------
+% ══════════════════════════════════════════════════════════════════════════════
+%  FRAME 1 — Big picture: what question does the GRU answer?
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{frame}[shrink=10]{How the GRU Gates Work - Overview}
+ 
+\begin{columns}[T]
+\column{0.50\textwidth}
+\vspace{0.15em}
+ 
+\begin{defbox}{The Single Question at Every Time Step}
+\small
+Given what \textbf{just came in} ($x_t$) and what I \textbf{already remember}
+($h_{t-1}$), what should my \textbf{new memory} ($h_t$) be?
+\end{defbox}
+ 
+\vspace{0.3em}
+{\small The GRU answers this with \textbf{two gates} and \textbf{one candidate},
+acting in sequence:}
+ 
+\vspace{0.25em}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}p{0.28cm} p{1.9cm} p{4.0cm}@{}}
+  \textcolor{accent}{\bfseries 1.} &
+  \textcolor{accent}{\bfseries Reset gate} $r_t$ &
+  \small ``How much of the \emph{past} is relevant right now?''\\
+  \textcolor{examplegreen}{\bfseries 2.} &
+  \textcolor{examplegreen}{\bfseries Candidate} $\tilde{h}_t$ &
+  \small Propose new content using filtered past + new input\\
+  \textcolor{oxfordmid}{\bfseries 3.} &
+  \textcolor{oxfordmid}{\bfseries Update gate} $z_t$ &
+  \small ``How much of this new content should I \emph{accept}?''\\
+\end{tabular}
+ 
+\vspace{0.2em}
+\noindent{\footnotesize\color{oxfordmid}\bfseries Key idea:\normalfont\itshape\;
+$r_t$ filters \emph{what} history to read;
+the candidate proposes \emph{what} to write;
+$z_t$ decides \emph{how much} of the proposal to store.}
+ 
+\column{0.46\textwidth}
+\vspace{0.1em}
+\begin{center}
+\begin{tikzpicture}[
+  scale=0.88, transform shape,
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  box/.style={rectangle, rounded corners=3pt, minimum width=3.2cm,
+              minimum height=0.58cm, font=\small\bfseries, align=center},
+  inp/.style={box, draw=oxfordblue, fill=oxfordlight},
+  rgate/.style={box, draw=accent, fill=accent!12},
+  cand/.style={box, draw=examplegreen, fill=green!8},
+  zgate/.style={box, draw=oxfordmid, fill=oxfordlight!70},
+  outbox/.style={box, draw=oxfordblue, fill=oxfordlight, very thick},
+  lbl/.style={font=\scriptsize, inner sep=1pt}
+]
+  \node[inp]    (xt)    at (0, 5.6)  {Input $x_t$};
+  \node[inp]    (ht1)   at (0, 4.6)  {Past state $h_{t-1}$};
+ 
+  \node[rgate]  (rg)    at (0, 3.4)  {Reset gate $r_t$};
+  \node[lbl, text=accent, right=0.05cm of rg] {\footnotesize step 1};
+ 
+  \node[cand]   (hc)    at (0, 2.2)  {Candidate $\tilde{h}_t$};
+  \node[lbl, text=examplegreen, right=0.05cm of hc] {\footnotesize step 2};
+ 
+  \node[zgate]  (zg)    at (0, 1.0)  {Update gate $z_t$};
+  \node[lbl, text=oxfordmid, right=0.05cm of zg] {\footnotesize step 3};
+ 
+  \node[outbox] (ht)    at (0, -0.2) {New state $h_t$};
+ 
+  \draw[arr, oxfordblue] (xt.south)   -- (rg.north);
+  \draw[arr, oxfordblue] (ht1.south)  -- (rg.north);
+  \draw[arr, accent]     (rg.south)   -- (hc.north)
+        node[midway, lbl, right, text=accent] {$r_t \odot h_{t-1}$};
+  \draw[arr, examplegreen] (hc.south) -- (zg.north)
+        node[midway, lbl, right, text=examplegreen] {$\tilde{h}_t$};
+  \draw[arr, oxfordmid]  (zg.south)   -- (ht.north)
+        node[midway, lbl, right, text=oxfordmid] {blend};
+ 
+  % h_{t-1} skip connection to update blend
+  \draw[arr, oxfordblue, dashed]
+        (ht1.west) -- ++(-0.6,0) |- (ht.west)
+        node[near start, lbl, left, text=oxfordblue] {carry-over};
+\end{tikzpicture}
+\end{center}
+ 
+\end{columns}
+\end{frame}
+ 
+% ══════════════════════════════════════════════════════════════════════════════
+%  FRAME 2 — Reset Gate deep-dive
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{frame}[shrink=10]{Reset Gate $r_t$ - ``How Much of the Past is Relevant?''}
+\begin{columns}[T]
+\column{0.50\textwidth}
+ 
+\begin{block}{Step 1: Compute the reset gate}
+\[
+  r_t \;=\; \sigma\!\bigl(\bW_r x_t + \bU_r h_{t-1} + \bb_r\bigr)
+\]
+{\footnotesize
+Computed from the \emph{current input} $x_t$ and the \emph{previous hidden
+state} $h_{t-1}$.  The sigmoid squashes every component to $(0,1)$.}
+\vspace{2pt}
+\end{block}
+ 
+\vspace{0.25em}
+{\small $r_t$ is a \textbf{vector of valves}, one per hidden dimension:}
+ 
+\vspace{0.3em}
+\begin{tabular}{@{}p{0.22cm} p{7.5cm}@{}}
+  \textcolor{valveOff}{\bfseries\small $\approx$0} &
+  {\small \textbf{Erases} the corresponding component of $h_{t-1}$ before
+  proposing new content - that part of the past is ``irrelevant now''} \\[4pt]
+  \textcolor{valveOn}{\bfseries\small $\approx$1} &
+  {\small \textbf{Passes} the component of $h_{t-1}$ through unchanged -
+  that part of the past is still useful} \\
+\end{tabular}\\
+
+\vspace{0.5em}
+{\color{blue!60}
+\textbf{What it does mechanically: }
+{\small
+$r_t$ is multiplied \textbf{element-wise} into $h_{t-1}$ before that state
+is fed to the candidate computation: $r_t \odot h_{t-1}$. 
+Values near $0$ zero out that history dimension; near $1$ let it pass.}}
+
+ 
+\column{0.46\textwidth}
+\vspace{0.1em}
+ 
+% ── Valve illustration ───────────────────────────────────────────────────────
+\begin{center}
+\begin{tikzpicture}[
+  scale=0.85, transform shape,
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  cell/.style={rectangle, rounded corners=2pt, minimum width=0.55cm,
+               minimum height=0.55cm, font=\scriptsize\bfseries, align=center},
+  lbl/.style={font=\scriptsize, inner sep=1pt}
+]
+ 
+% ── h_{t-1} vector ──────────────────────────────────────────────────────────
+\node[lbl, text=oxfordblue] at (-0.5, 4.2) {$h_{t-1}~~~$};
+\foreach \i/\v in {0/0.9, 1/0.4, 2/0.7, 3/\!-\!0.3, 4/0.8}{
+  \node[cell, draw=oxfordblue, fill=oxfordlight]
+        at (\i*0.72, 4.2) {\tiny\v};
+}
+ 
+% ── r_t vector (valve colours) ───────────────────────────────────────────────
+\node[lbl, text=accent] at (-0.5, 3.1) {$r_t~~~$};
+\foreach \i/\v/\col in {
+  0/0.02/valveOff,
+  1/0.97/valveOn,
+  2/0.05/valveOff,
+  3/0.91/valveOn,
+  4/0.48/valveMid}{
+  \node[cell, draw=\col, fill=\col!20, text=\col]
+        at (\i*0.72, 3.1) {\tiny\v};
+}
+ 
+% ── odot symbol ──────────────────────────────────────────────────────────────
+\node[font=\normalsize\bfseries, text=oxfordmid] at (1.44, 2.35) {$\odot$};
+ 
+% ── result vector ────────────────────────────────────────────────────────────
+\node[lbl] at (-0.5, 1.55) {$r_t\!\odot\!h_{t-1}~~~$};
+\foreach \i/\v/\col in {
+  0/{\approx 0}/valveOff,
+  1/0.39/valveOn,
+  2/{\approx 0}/valveOff,
+  3/\!-\!0.27/valveOn,
+  4/0.38/valveMid}{
+  \node[cell, draw=\col, fill=\col!15, text=\col]
+        at (\i*0.72, 1.55) {\tiny$\v$};
+}
+ 
+% ── legend ───────────────────────────────────────────────────────────────────
+\node[cell, draw=valveOff, fill=valveOff!20, text=valveOff,
+      minimum width=0.9cm] at (0.36, 0.55) {\tiny erased};
+\node[cell, draw=valveOn, fill=valveOn!20, text=valveOn,
+      minimum width=0.9cm] at (1.44, 0.55) {\tiny passed};
+\node[cell, draw=valveMid, fill=valveMid!20, text=valveMid,
+      minimum width=0.9cm] at (2.52, 0.55) {\tiny partial};
+\node[lbl, text=oxfordblue] at (1.44, 0.1) {gate values};
+ 
+% ── down arrows ──────────────────────────────────────────────────────────────
+\foreach \i in {0,...,4}{
+  \draw[arr, oxfordblue, opacity=0.4]
+        (\i*0.72, 3.85) -- (\i*0.72, 3.42);
+  \draw[arr, accent, opacity=0.4]
+        (\i*0.72, 2.82) -- (\i*0.72, 1.85);
+}
+ 
+\end{tikzpicture}
+ 
+\vspace{0.4em}
+{\footnotesize\color{oxfordblue}
+\textit{Each dimension of $r_t$ independently controls whether the
+corresponding dimension of $h_{t-1}$ flows into the candidate.}}
+\end{center}
+ 
+\vspace{0.3em}
+\begin{remarkbox}
+  \footnotesize
+  The reset gate gives the GRU the ability to \textbf{start fresh}
+  mid-sequence  e.g.\ after a sentence boundary, $r_t$ can suppress
+  irrelevant context from the previous sentence.
+\end{remarkbox}
+ 
+\end{columns}
+\end{frame}
+%---------------------------
+% ── FRAME 1: Candidate State ─────────────────────────────────────────────────
+\begin{frame}[shrink=10]{Candidate State $\tilde{h}_t$: \textit{``here's what the new memory could look like''}}
+ 
+\begin{center}
+\begin{tikzpicture}
+  \node[draw=oxfordblue, fill=rowZ, rounded corners=3pt,
+        inner xsep=10pt, inner ysep=6pt] {%
+    $\displaystyle
+      \tilde{h}_t = \tanh\!\Bigl(
+        \textcolor{oxfordblue}{\bW_h \bx_t}
+        \;+\;
+        \textcolor{accent}{\bU_h\bigl(r_t \odot h_{t-1}\bigr)}
+        \;+\; b_h
+      \Bigr)$
+  };
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{2pt}
+ 
+\begin{columns}[T]
+ 
+  % Left ─────────────────────────────────────────────────────────────────────
+  \begin{column}{0.50\textwidth}
+    {\color{oxfordblue}\small\bfseries Term-by-term}\par\vspace{3pt}
+ 
+    \begin{block}{Current Input Term}
+      \footnotesize
+      \textcolor{oxfordblue}{\bfseries$\bW_h \bx_t + b_h$} :
+      Linear transform of the \textbf{current input} $\bx_t$.
+      Pure ``fresh information'' entering this timestep.
+    \end{block}
+    \vspace{3pt}
+ 
+    \begin{alertblock}{Gated Past Term}
+      \footnotesize
+      \textcolor{blue}{\bfseries$\bU_h(r_t \odot h_{t-1})$}: 
+      Past hidden state \textbf{filtered by the reset gate} $r_t\in[0,1]^n$:\\[2pt]
+      \hspace{4pt}$r_t\!\approx\!0\;\Rightarrow$ past erased; draft from $\bx_t$ only\\
+      \hspace{4pt}$r_t\!\approx\!1\;\Rightarrow$ full history flows into the draft
+    \end{alertblock}
+    \vspace{3pt}
+ 
+    \begin{block}{Activation}
+      \footnotesize
+      \textcolor{oxfordmid}{\bfseries$\tanh(\cdot)$}
+      squashes result into $[-1,1]$ -
+      bounded, normalised proposal.
+    \end{block}
+  \end{column}
+ 
+  % Right ────────────────────────────────────────────────────────────────────
+  \begin{column}{0.48\textwidth}
+    {\color{oxfordblue}\small\bfseries Key ideas}\par\vspace{3pt}
+ 
+    \begin{alertblock}{Not a Gate}
+      \footnotesize
+      \textcolor{accent}{\bfseries Not a gate.}\;
+      $\tilde{h}_t$ is a full vector of \emph{content}, not a mask.
+      It is the cell's \textbf{draft} of what the new hidden state could be.
+    \end{alertblock}
+    \vspace{3pt}
+ 
+    \begin{block}{Effect of $r_t$}
+     \footnotesize
+      \textcolor{oxfordblue}{\bfseries Two extremes:}\\[2pt]
+      $r_t {=} \mathbf{1}$: candidate sees the \textbf{full history}\\
+      $r_t {=} \mathbf{0}$: candidate built from $\bx_t$ alone\\[2pt]
+      The reset gate controls how much of \emph{yesterday's notes}
+      appear in today's draft.
+    \end{block}
+    \vspace{3pt}
+ 
+    \begin{exampleblock}{What Comes Next}
+      \footnotesize
+      \textcolor{examplegreen}{\bfseries Next:}\;
+      The update gate $z_t$ decides whether this draft
+      actually \emph{gets filed} into memory.
+    \end{exampleblock}
+  \end{column}
+ 
+\end{columns}
+\end{frame}
+ 
+% ── FRAME 2: Update Gate ─────────────────────────────────────────────────────
+\begin{frame}[shrink=8]{Update Gate $z_t$: \textit{``how much should I actually change my memory?''}}
+ 
+\vspace{-2pt}
+ 
+\begin{center}
+\begin{tikzpicture}
+  \node[draw=oxfordblue, fill=rowZ, rounded corners=3pt,
+        inner xsep=10pt, inner ysep=6pt] {%
+    $\displaystyle
+      \textcolor{oxfordblue}{z_t} =
+      \sigma\!\bigl(\bW_z \bx_t + \bU_z h_{t-1} + b_z\bigr)
+      \qquad z_t \in [0,1]^n$
+  };
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{2pt}
+ 
+\begin{columns}[T]
+ 
+  % Left ─────────────────────────────────────────────────────────────────────
+  \begin{column}{0.52\textwidth}
+    {\color{oxfordblue}\small\bfseries What it controls}\par\vspace{3pt}
+ 
+    \begin{block}{Interpolation Formula}
+      \footnotesize
+      $z_t$ interpolates between old state and candidate:
+      \[h_t = (1-z_t)\odot h_{t-1} \;+\; z_t \odot \tilde{h}_t\]
+    \end{block}
+    \vspace{3pt}
+ 
+    \begin{alertblock}{$z_t \approx 0$ — Remember Mode}
+      \footnotesize
+      \textcolor{accent}{\bfseries$z_t\!\approx\!0$ — carry / remember mode}\\[2pt]
+      $h_t \approx h_{t-1}$.\;
+      Memory passes through \textbf{unchanged}.
+      The candidate is \textbf{ignored}. Memory is frozen.
+    \end{alertblock}
+    \vspace{3pt}
+ 
+    \begin{exampleblock}{$z_t \approx 1$ — Write Mode}
+      \footnotesize
+      \textcolor{examplegreen}{\bfseries$z_t\!\approx\!1$ — write mode}\\[2pt]
+      $h_t \approx \tilde{h}_t$.\;
+      Memory is \textbf{overwritten} with the candidate.
+      Old content is discarded.
+    \end{exampleblock}
+  \end{column}
+ 
+  % Right ────────────────────────────────────────────────────────────────────
+  \begin{column}{0.46\textwidth}
+    {\color{oxfordblue}\small\bfseries Intuition \& comparison}\par\vspace{3pt}
+ 
+    \begin{alertblock}{Journal analogy}
+      \footnotesize
+      \textcolor{accent}{\bfseries Reset gate $r_t$:} how much of
+      \emph{yesterday's entry} you re-read before drafting today's.\\[3pt]
+      \textcolor{oxfordblue}{\bfseries Update gate $z_t$:} whether you
+      \emph{tear out the old page} and replace it with the new draft.
+    \end{alertblock}
+    \vspace{3pt}
+ 
+    \begin{block}{Update vs.\ Reset — key difference}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}lp{4.2cm}@{}}
+        \toprule
+        Gate & Acts on \\
+        \midrule
+        \textcolor{accent}{$r_t$} & inside $\tilde{h}_t$ — shapes the draft \\
+        \textcolor{oxfordblue}{$z_t$} & outside — controls $h_t$ directly \\
+        \bottomrule
+      \end{tabular}\\[4pt]
+      Reset fires \textbf{before} the candidate exists.
+      Update fires \textbf{after}.
+    \end{block}
+  \end{column}
+ 
+\end{columns}
+\end{frame}
+ 
+% ── FRAME 3: Final Hidden State ───────────────────────────────────────────────
+\begin{frame}{Final Hidden State $h_t$: \textit{``commit the right blend of old and new''}}
+ 
+\vspace{-2pt}
+ 
+\begin{center}
+\begin{tikzpicture}
+  \node[draw=accent, fill=rowF, rounded corners=3pt,
+        inner xsep=10pt, inner ysep=6pt] {%
+    $\displaystyle
+      \textcolor{accent}{h_t}
+      \;=\;
+      \underbrace{(1-\textcolor{oxfordblue}{z_t})\odot\textcolor{oxfordmid}{h_{t-1}}}_{%
+        \text{keep this much of the past}}
+      \;+\;
+      \underbrace{\textcolor{oxfordblue}{z_t}\odot\textcolor{gruTeal}{\tilde{h}_t}}_{%
+        \text{add this much of the candidate}}$
+  };
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{2pt}
+ 
+\begin{columns}[T]
+ 
+  % Left ─────────────────────────────────────────────────────────────────────
+  \begin{column}{0.50\textwidth}
+    {\color{oxfordblue}\small\bfseries Mechanics}\par\vspace{3pt}
+ 
+    \begin{block}{Convex Combination}
+      \footnotesize
+      A \textbf{convex combination}: weights $(1-z_t)$ and $z_t$ always sum
+      to 1. Controlled entirely by $z_t$ — no extra learned parameters.
+    \end{block}
+    \vspace{3pt}
+ 
+    \begin{block}{Three regimes per dimension}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        $z_t$ value & $h_t$ result & Mode \\
+        \midrule
+        $\approx 0$ & $h_t \approx h_{t-1}$     & \textbf{remember} \\
+        $\approx 1$ & $h_t \approx \tilde{h}_t$  & \textbf{write}    \\
+        $(0,1)$     & smooth blend               & \textbf{partial}  \\
+        \bottomrule
+      \end{tabular}
+    \end{block}
+  \end{column}
+ 
+  % Right ────────────────────────────────────────────────────────────────────
+  \begin{column}{0.47\textwidth}
+    {\color{oxfordblue}\small\bfseries Full GRU pipeline}\par\vspace{3pt}
+ 
+    \begin{block}{Step-by-Step Equations}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.5}
+      \begin{tabular}{@{}cp{5.4cm}@{}}
+        \textcolor{accent}{\bfseries 1.} &
+          $r_t = \sigma(\bW_r \bx_t + \bU_r h_{t-1} + b_r)$ \\
+        \textcolor{oxfordblue}{\bfseries 2.} &
+          $z_t = \sigma(\bW_z \bx_t + \bU_z h_{t-1} + b_z)$ \\
+        \textcolor{gruTeal}{\bfseries 3.} &
+          $\tilde{h}_t = \tanh(\bW_h \bx_t + \bU_h(r_t\odot h_{t-1}) + b_h)$ \\
+        \textcolor{accent}{\bfseries 4.} &
+          $h_t = (1-z_t)\odot h_{t-1} + z_t\odot\tilde{h}_t$ \\
+      \end{tabular}
+    \end{block}
+    \vspace{3pt}
+ 
+    \begin{alertblock}{One-Line Intuition}
+      \footnotesize
+      \textcolor{accent}{\bfseries One-line intuition:}\\[2pt]
+      The reset gate shapes the \emph{draft} $\tilde{h}_t$.
+      The update gate decides how much of the \emph{draft gets filed}.
+      $h_t$ is the filed result that travels to the next timestep.
+    \end{alertblock}
+  \end{column}
+ 
+\end{columns}
+\end{frame}
+ 
+% ── FRAME 4: Summary ──────────────────────────────────────────────────────────
+\begin{frame}{Summary — Three Moving Parts of a GRU Cell}
+ 
+\vspace{6pt}
+ 
+\begin{columns}[T]
+ 
+  \begin{column}{0.33\textwidth}
+    \begin{alertblock}{Reset Gate $r_t$}
+      \footnotesize
+      \textbf{Formula:}\\
+      $\sigma(\bW_r \bx_t + \bU_r h_{t-1})$\\[4pt]
+      \textbf{Role:} Filter past before drafting\\[3pt]
+      \textbf{Stage:} Inside $\tilde{h}_t$\\[3pt]
+      $r_t=0\;\Rightarrow$ ignore history\\
+      $r_t=1\;\Rightarrow$ use full history
+    \end{alertblock}
+  \end{column}
+ 
+  \begin{column}{0.33\textwidth}
+    \begin{block}{Update Gate $z_t$}
+      \footnotesize
+      \textbf{Formula:}\\
+      $\sigma(\bW_z \bx_t + \bU_z h_{t-1})$\\[4pt]
+      \textbf{Role:} Blend old state \& candidate\\[3pt]
+      \textbf{Stage:} Outside, controls $h_t$\\[3pt]
+      $z_t=0\;\Rightarrow$ keep old memory\\
+      $z_t=1\;\Rightarrow$ write candidate
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.33\textwidth}
+    \begin{exampleblock}{Final State $h_t$}
+     \footnotesize
+      \textbf{Formula:}\\
+      $(1-z_t)\odot h_{t-1} + z_t\odot\tilde{h}_t$\\[4pt]
+      \textbf{Role:} Committed memory\\[3pt]
+      \textbf{Stage:} Output of cell\\[3pt]
+      Convex blend controlled by $z_t$
+    \end{exampleblock}
+  \end{column}
+ 
+\end{columns}
+ 
+\vspace{10pt}
+ 
+\begin{center}
+\begin{tikzpicture}
+  \node[draw=oxfordblue, fill=oxfordlight, rounded corners=3pt,
+        inner xsep=10pt, inner ysep=5pt,
+        text width=0.82\paperwidth, align=center, font=\scriptsize] {%
+    \textcolor{accent}{\bfseries Reset gate} shapes the draft $\tilde{h}_t$
+    \quad\textbf{·}\quad
+    \textcolor{oxfordblue}{\bfseries Update gate} decides how much gets committed
+    \quad\textbf{·}\quad
+    \textcolor{accent}{$h_t$} travels to the next timestep
+  };
+\end{tikzpicture}
+\end{center}
+ 
+\end{frame}
+
+%--------------------Summary of GRU-------------
+\begin{frame}[shrink=12]{Behavior of GRU components}
+   \begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.6}
+\rowcolors{2}{blue!10}{white}
+\begin{tabular}{@{}p{2.6cm} p{6cm} p{4cm} c c@{}}
+\toprule
+\rowcolor{blue!20}
+\textbf{Component} & \textbf{Formula} & \textbf{Controls} & \textbf{Range} & \textbf{Weights} \\
+\midrule
+Reset gate $r_t$ & $\sigma(W_r x_t + U_r h_{t-1} + b_r)$ & How much of the past enters the candidate & $[0, 1]$ & $\bW_r, \bU_r, \bb_r$ \\
+Update gate $z_t$ & $\sigma(W_z x_t + U_z h_{t-1} + b_z)$ & How much of the candidate replaces the old state & $[0, 1]$ & $W_z, U_z, b_z$ \\
+Candidate $\tilde{h}_t$ & $\tanh(W_h x_t + U_h (r_t \odot h_{t-1}) + b_h)$ & The proposed new memory & $[-1, 1]$ & $W_h, U_h, b_h$ \\
+Final hidden state $h_t$ & $(1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$ & Final hidden state (cell output) & $[-1, 1]$ & none \\
+\bottomrule
+\end{tabular}
+\caption{GRU components, their formulas, and learned parameters.}
+\label{tab:gru-components}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\rowcolors{2}{blue!10}{white}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\rowcolor{blue!20}
+\textbf{Gate value} & \textbf{Effect} \\
+\midrule
+$r_t \to 0$ & Past is ignored when building the candidate (fresh start) \\
+$r_t \to 1$ & Past is fully used when building the candidate \\
+$z_t \to 0$ & Keep old state: $h_t \approx h_{t-1}$ (remember) \\
+$z_t \to 1$ & Overwrite with candidate: $h_t \approx \tilde{h}_t$ (update) \\
+\bottomrule
+\end{tabular}
+\caption{Behavior of the GRU gates at their saturating values.}
+\label{tab:gru-extremes}
+\end{table}
+\end{frame}
+%-----------------Backpropagation-------
+% ══════════════════════════════════════════════════════════════════════════════
+%  FRAME — Backpropagation Through Time: GRU
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{frame}{Backpropagation Through Time (BPTT) --- GRU}
+ 
+\begin{columns}[T]
+ 
+%% ── LEFT : unrolled chain diagram ───────────────────────────────────────────
+\column{0.50\textwidth}
+
+ \begin{figure}
+     \centering
+     \includegraphics[width=0.8\linewidth]{figures/grugradient.PNG}
+     %\caption{Caption}
+     \label{fig:placeholder}
+ \end{figure}
+
+\begin{idea}
+  \footnotesize
+  BPTT \textbf{unrolls} the GRU across $T$ steps and applies the chain
+  rule backwards: $\dfrac{\partial\mathcal{L}}{\partial\bW} =
+  \sum_{t}\dfrac{\partial\mathcal{L}_t}{\partial\bW}$.
+\end{idea}
+ 
+%% ── RIGHT : compact equation table ──────────────────────────────────────────
+\column{0.55\textwidth}
+\vspace{0.1em}
+ 
+\begin{block}{GRU Forward Equations (pre-activations explicit)}
+\vspace{1pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l p{5cm}@{}}
+\rowcolor{rowR}
+\textcolor{accent}{\bfseries\footnotesize 1.\ Reset gate}
+  & $a_t^r = \bW_r x_t + \bU_r h_{t-1} + \bb_r$\\
+\rowcolor{rowR}
+  & $r_t = \sigma(a_t^r)$\\[1pt]
+\rowcolor{rowH}
+\textcolor{examplegreen}{\bfseries\footnotesize 2.\ Candidate}
+  & $a_t^h = \bW_h x_t + \bU_h(r_t\!\odot\!h_{t-1}) + \bb_h$\\
+\rowcolor{rowH}
+  & $\tilde{h}_t = \tanh(a_t^h)$\\[1pt]
+\rowcolor{rowZ}
+\textcolor{oxfordmid}{\bfseries\footnotesize 3.\ Update gate}
+  & $a_t^z = \bW_z x_t + \bU_z h_{t-1} + \bb_z$\\
+\rowcolor{rowZ}
+  & $z_t = \sigma(a_t^z)$\\[1pt]
+\rowcolor{rowF}
+\textcolor{candpurple}{\bfseries\footnotesize 4.\ Hidden state}
+  & $h_t = (1-z_t)\!\odot\!h_{t-1} + z_t\!\odot\!\tilde{h}_t$\\[1pt]
+\rowcolor{rowO}
+\textcolor{red!70!black}{\bfseries\footnotesize 5.\ Output}
+  & $o_t = \bW_y h_t + \bb_y,\quad \hat{y}_t = g(o_t)$\\
+\end{tabular}
+\vspace{2pt}
+\end{block}
+ 
+\end{columns}
+\end{frame}
+ 
+%------------------Back propagation-------------
+
+
+%-----------------------
+\begin{frame}[shrink=15]{GRU (Gated Recurrent Unit) Gradient Computation}
+ 
+\begin{columns}[T]
+  %-------- LEFT COLUMN --------
+  \column{0.48\textwidth}
+ 
+  \begin{block}{\small Gradient Through Hidden-State Equation}
+    \vspace{2pt}
+    \footnotesize
+    \[h_t = (1-z_t)\odot h_{t-1}+z_t \odot \tilde{h}_t\]
+    \[\underbrace{z_t,\; h_{t-1},\; \tilde{h}_t}_{\text{inputs}} \;\rightarrow\; h_t \;\rightarrow\; \cl\]
+    \vspace{-4pt}
+    \begin{itemize}\setlength\itemsep{3pt}
+      \item \textbf{Gradient w.r.t.\ Update Gate}
+        \[\delta z_t = \delta h_t \odot (\tilde{h}_t - h_{t-1})\]
+      \item \textbf{Gradient w.r.t.\ Candidate State}
+        \[\delta\tilde{h}_t = \delta h_t \odot z_t\]
+      \item \textbf{Direct Gradient to Previous Hidden State}
+        \[\delta h_{t-1}^{(1)} = \delta h_t \odot (1-z_t)\]
+    \end{itemize}
+  \end{block}
+ 
+ 
+  %-------- RIGHT COLUMN --------
+  \column{0.48\textwidth}
+ 
+  \begin{block}{\small Backpropagation Through Candidate Activation}
+    \vspace{2pt}
+    \footnotesize
+    \[\tilde{h}_t = \tanh(a_t^h)\]
+    \[\text{path: } a_t^h \;\rightarrow\; \tilde{h}_t \;\rightarrow\; \cl\]
+    \[\delta a_t^h = \delta\tilde{h}_t \odot \bigl(1-\tilde{h}_t^2\bigr)\]
+  \end{block}
+ 
+  \vspace{4pt}
+ 
+  \begin{block}{\small Gradient Through Reset Gate}
+    \vspace{2pt}
+    \footnotesize
+     Candidate preactivation:
+    \[a_t^h = \bW_h x_t + \bU_h m_t + \bb_h, \quad m_t = r_t \odot h_{t-1}\]
+    \[\delta m_t = \bU_h^{\top}\,\delta a_t^h\]
+    \vspace{-4pt}
+    \begin{itemize}\setlength\itemsep{3pt}
+      \item \textbf{Gradient w.r.t.\ Reset Gate}
+        \[\delta r_t = \delta m_t \odot h_{t-1}\]
+      \item \textbf{Gradient w.r.t.\ Previous Hidden State}
+        \[\delta h_{t-1}^{(2)} = \delta m_t \odot r_t\]
+    \end{itemize}
+  \end{block} 
+\end{columns}
+ 
+\end{frame}
+%-------------------------
+\begin{frame}[shrink=10]{} 
+\begin{columns}[T]
+  %-------- LEFT COLUMN --------
+  \column{0.48\textwidth}
+ 
+  \begin{block}{\small Reset Gate Activation}
+    \vspace{2pt}
+    \footnotesize
+    \[r_t = \sigma(a_t^r) \]   
+    %\[\text{chain is} : a_t^h \rightarrow r_t \rightarrow \cl \]
+    \[ \delta a_t^r=\delta r_t \odot r_t(1-r_t)\]
+  \end{block}
+  
+  \begin{block}{\small Update Gate Activation}
+    \vspace{2pt}
+    \footnotesize
+    \[z_t = \sigma(a_t^z) \]   
+    %\[\text{chain is} : a_t^z \rightarrow z_t \rightarrow \cl \]
+    \[ \delta a_t^z=\delta z_t \odot z_t(1-z_t)\]
+  \end{block}
+  
+   \begin{block}{\small Gradient to Previous Hidden State Through Gates}
+    \vspace{2pt}
+    \footnotesize
+    From
+    \[a_t^z =\bW_zx_t+\bU_zh_{t-1}+\bb_z  \]   
+    %\[\text{chain is} : h_{t-1}\rightarrow a_t^z  \rightarrow \cl \]
+    \[ \delta h_{t-1}^{(3)}= \bU_z^T\delta a_t^z\]
+    From
+    \[a_t^r=\bW_rx_t+\bU_rh_{t-1}+\bb_r\]
+    % \[\text{chain is} : h_{t-1}\rightarrow a_t^r  \rightarrow \cl \]
+     \[ \delta h_{t-1}^{(4)}= \bU_r^T\delta a_t^r\]
+  \end{block}
+  
+\column{0.48\textwidth}
+    \begin{block}{\small Total Previous Hidden-State Gradient}
+    \vspace{2pt}
+   \footnotesize
+    \[\delta h_{t-1}=\delta h_{t-1}^{(1)}+\delta h_{t-1}^{(2)}+\delta h_{t-1}^{(3)}+\delta h_{t-1}^{(4)}\]
+    This is the gradient passed to the previous time step during \textbf{BPTT}.
+  \end{block}
+   \begin{block}{Hidden state error}
+  \vspace{2pt}
+  \footnotesize
+  \[ \delta h_t =\bW_y^T\delta o_t+\delta  h_t^{future}\]
+  Future time contribution of $h_t$ comes from
+  \[ h_t \rightarrow \begin{cases}
+      z_{t+1} & \text{via update gate}\\ r_{t+1} & \text{via Reset gate}\\ h_{t+1} & \text{Direct Carry} \\ \tilde{h}_{t+1}&\text{cand. h-to-h}
+  \end{cases} \]
+  Therefore,
+  \[ \delta h_t=\bW_y^T\delta o_t +(\delta h_{t}^{(1)}+\delta h_{t}^{(2)}+\delta h_{t}^{(3)}+\delta h_{t}^{(4)}) \]
+      
+  \end{block}
+  \vspace{4pt}
+  
+\end{columns}
+\end{frame}
+%---------------------
+\begin{frame}[shrink=20]{Weight Gradients}
+ 
+\begin{columns}[T]
+ 
+  %-------- LEFT COLUMN --------
+  \column{0.48\textwidth}
+ 
+  \begin{exampleblock}{\small For Update Gate}
+    \vspace{1pt}\footnotesize
+    \[\fp{\cl}{\bW_z}=\sum_{t=1}^T \delta a_t^z\, x_t^T\]
+    \[\fp{\cl}{\bU_z}=\sum_{t=1}^T \delta a_t^z\, h_{t-1}^T\]
+    \[\fp{\cl}{\bb_z}=\sum_{t=1}^T \delta a_t^z\]
+    \vspace{1pt}
+  \end{exampleblock}
+ 
+  \vspace{1pt}
+ 
+  \begin{exampleblock}{\small For Reset Gate}
+    \vspace{1pt}\footnotesize
+    \[\fp{\cl}{\bW_r}=\sum_{t=1}^T \delta a_t^r\, x_t^T\]
+    \[\fp{\cl}{\bU_r}=\sum_{t=1}^T \delta a_t^r\, h_{t-1}^T\]
+    \[\fp{\cl}{\bb_r}=\sum_{t=1}^T \delta a_t^r\]
+    \vspace{1pt}
+  \end{exampleblock}
+ 
+  %-------- RIGHT COLUMN --------
+  \column{0.48\textwidth}
+ 
+  \begin{exampleblock}{\small For Candidate State}
+    \vspace{1pt}\footnotesize
+    \[\fp{\cl}{\bW_h}=\sum_{t=1}^T \delta a_t^h\, x_t^T\]
+    \[\fp{\cl}{\bU_h}=\sum_{t=1}^T \delta a_t^h\,(r_t \odot h_{t-1})^T\]
+    \[\fp{\cl}{\bb_h}=\sum_{t=1}^T \delta a_t^h\]
+    \vspace{1pt}
+  \end{exampleblock}
+ 
+  \vspace{1pt}
+ 
+  \begin{exampleblock}{\small Output Weight Gradient}
+    \vspace{1pt}\footnotesize
+    \[\fp{\cl}{\bW_y}=\sum_{t=1}^T \delta o_t\, h_{t}^T\]
+    \[\fp{\cl}{\bb_y}=\sum_{t=1}^T \delta o_t\]
+    \vspace{1pt}
+  \end{exampleblock}
+ 
+\end{columns}
+ 
+\end{frame}
+%=================================
+%--- Slide 7: Summary ---
+\begin{frame}{Summary}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{GRU at a glance}
+\begin{itemize}
+  \item Simpler than LSTM (2 gates vs.\ 3)
+  \item Single hidden state $h_t$ (no separate $C_t$)
+  \item \textbf{Reset gate} $r_t$: how much past to use
+  \item \textbf{Update gate} $z_t$: how much new content to accept
+\end{itemize}
+\end{block}
+ 
+\column{0.48\textwidth}
+\begin{alertblock}{When to use GRU}
+\begin{itemize}
+  \item Limited computational resources
+  \item Shorter sequences
+  \item Faster training required
+  \item Simpler architecture preferred
+\end{itemize}
+\end{alertblock}
+\end{columns}
+ 
+\vspace{0.8em}
+\begin{center}
+\begin{tikzpicture}
+  \node[rectangle, rounded corners=5pt, draw=gruTeal, fill=gruTeal!10, minimum width=9cm, minimum height=0.8cm, font=\small] {
+    GRU is a popular, efficient alternative to LSTM for sequential modelling tasks.
+  };
+\end{tikzpicture}
+\end{center}
+\end{frame}
+%--------------------
+
+\begin{frame}[shrink=20]{Bidirectional RNN (BiRNN) — Motivation}
+ 
+\begin{columns}[T]
+ 
+  \column{0.50\textwidth}
+ 
+  \begin{block}{\small The Problem with Standard RNNs}
+    \vspace{3pt}\footnotesize
+    A normal RNN reads a sequence \textbf{left-to-right}: at any step it only knows the \textbf{past}.\\[4pt]
+    \textbf{Example:}\\
+    \quad \textit{``He said the \textbf{bank} was steep.''}\\[3pt]
+    To know \textit{bank} means \emph{riverbank} (not money), you need the word \textbf{``steep''} — which comes \emph{after}.\\[4pt]
+    \textbf{Solution:} Run \emph{two} RNNs:
+    \begin{enumerate}\setlength\itemsep{2pt}
+      \item One reads \textbf{forward} (left $\rightarrow$ right)
+      \item One reads \textbf{backward} (right $\rightarrow$ left)
+    \end{enumerate}
+  \end{block}
+ 
+  \vspace{3pt}
+ 
+  \begin{block}{\small Bidirectional RNN (BiRNN) — Definition}
+    \vspace{2pt}\footnotesize
+    A BiRNN processes the sequence in \textbf{both directions}:
+    \begin{itemize}\setlength\itemsep{2pt}
+      \item \textbf{Forward:} past $\rightarrow$ future
+      \item \textbf{Backward:} future $\rightarrow$ past
+    \end{itemize}
+    \vspace{2pt}
+    This lets the network use \textbf{both previous and future} context when computing the hidden state at time $t$.
+    \vspace{1pt}
+  \end{block}
+ 
+  \column{0.46\textwidth}
+ 
+  \begin{exampleblock}{\small Hidden States \& Concatenation}
+    \vspace{3pt}\footnotesize
+    At each time step $t$, two hidden states are produced:
+    \begin{itemize}\setlength\itemsep{3pt}
+      \item $\overrightarrow{h}_t$ — forward RNN \textcolor{blue!70!black}{(knows the past)}
+      \item $\overleftarrow{h}_t$ — backward RNN \textcolor{orange!80!black}{(knows the future)}
+    \end{itemize}
+    \vspace{2pt}
+    They are \textbf{concatenated}:
+    \[ h_t = \bigl[\,\overrightarrow{h}_t\;;\;\overleftarrow{h}_t\,\bigr] \]
+    Now $h_t$ contains context from \textbf{both sides}.\\[3pt]
+    So each output $y_t$ sees the \textbf{whole sentence}, not just what came before.
+  \end{exampleblock}
+ 
+  \vspace{3pt}
+ 
+  \begin{alertblock}{\small Key Constraint}
+    \vspace{2pt}\footnotesize
+    BiRNN requires the \textbf{entire sequence} at inference time\\
+    $\Rightarrow$ \emph{Not} suitable for online / streaming prediction.
+    \vspace{1pt}
+  \end{alertblock}
+ 
+\end{columns}
+\end{frame}
+ 
+%==============================================
+% FRAME 2 — Architecture & Equations
+%==============================================
+\begin{frame}[shrink=18]{Bidirectional RNN (BiRNN) — Architecture}
+ 
+\begin{columns}[T]
+ 
+  \column{0.50\textwidth}
+ 
+  \begin{exampleblock}{\small Forward \& Backward Passes}
+    \vspace{2pt}\footnotesize
+    \textbf{Forward} (left $\to$ right):
+    \[\overrightarrow{h}_t = f\!\left(\bW_{\!f}\,x_t + \bU_{\!f}\,\overrightarrow{h}_{t-1} + \bb_f\right)\]
+    \textbf{Backward} (right $\to$ left):
+    \[\overleftarrow{h}_t = f\!\left(\bW_{\!b}\,x_t + \bU_{\!b}\,\overleftarrow{h}_{t+1} + \bb_b\right)\]
+    \textbf{Concatenated hidden state:}
+    \[ h_t = \bigl[\,\overrightarrow{h}_t\;;\;\overleftarrow{h}_t\,\bigr] \]
+    \textbf{Output:}
+    \[\hat{y}_t = g\!\left(\bW_yh_t + \bb_y\right)\]    
+  \end{exampleblock}
+  \begin{block}{Note}
+       Each layer has its own separate weights,  they don't share parameters. But weights are  shared across all time steps.
+  \end{block}
+ 
+  \column{0.46\textwidth}
+ 
+  \begin{block}{\small Architecture Diagram}
+    \vspace{4pt}
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.7cm and 0.85cm,
+        box/.style={draw, rounded corners=2pt, minimum width=0.72cm,
+                    minimum height=0.55cm, font=\scriptsize, thick},
+        fwd/.style={box, fill=blue!18},
+        bwd/.style={box, fill=orange!25},
+        inp/.style={font=\scriptsize},
+        obox/.style={box, fill=green!20},
+        arr/.style={-{Stealth[length=4pt]}, thick},
+        scale=0.82, transform shape
+      ]
+ 
+      \node[inp] (x1) {$x_1$};
+      \node[inp, right=0.85cm of x1] (x2) {$x_2$};
+      \node[inp, right=0.85cm of x2] (x3) {$x_3$};
+      \node[inp, right=0.85cm of x3] (x4) {$x_T$};
+      \node[font=\scriptsize] at ($(x3)!0.5!(x4)$) {$\cdots$};
+ 
+      \node[fwd, above=0.6cm of x1] (hf1) {$\overrightarrow{h}_1$};
+      \node[fwd, above=0.6cm of x2] (hf2) {$\overrightarrow{h}_2$};
+      \node[fwd, above=0.6cm of x3] (hf3) {$\overrightarrow{h}_3$};
+      \node[fwd, above=0.6cm of x4] (hf4) {$\overrightarrow{h}_T$};
+ 
+      \node[bwd, above=0.6cm of hf1] (hb1) {$\overleftarrow{h}_1$};
+      \node[bwd, above=0.6cm of hf2] (hb2) {$\overleftarrow{h}_2$};
+      \node[bwd, above=0.6cm of hf3] (hb3) {$\overleftarrow{h}_3$};
+      \node[bwd, above=0.6cm of hf4] (hb4) {$\overleftarrow{h}_T$};
+ 
+      \node[obox, above=0.6cm of hb1] (y1) {$y_1$};
+      \node[obox, above=0.6cm of hb2] (y2) {$y_2$};
+      \node[obox, above=0.6cm of hb3] (y3) {$y_3$};
+      \node[obox, above=0.6cm of hb4] (y4) {$y_T$};
+ 
+      \foreach \i in {1,2,3,4} \draw[arr] (x\i) -- (hf\i);
+      \foreach \i in {1,2,3,4} \draw[arr] (x\i) -- (hb\i);
+ 
+      \draw[arr, blue!70]   (hf1)--(hf2); \draw[arr, blue!70]   (hf2)--(hf3); \draw[arr, blue!70]   (hf3)--(hf4);
+      \draw[arr, orange!80] (hb4)--(hb3); \draw[arr, orange!80] (hb3)--(hb2); \draw[arr, orange!80] (hb2)--(hb1);
+ 
+      \foreach \i in {1,2,3,4} {
+        \draw[arr] (hf\i)--(y\i);
+        \draw[arr] (hb\i)--(y\i);
+      }
+ 
+      \node[fwd, below right=0.1cm and -0.05cm of x1,
+            minimum width=0.45cm, minimum height=0.28cm] (lf) {};
+      \node[font=\tiny, right=0.04cm of lf] {Forward};
+      \node[bwd, below right=0.1cm and 1.15cm of x1,
+            minimum width=0.45cm, minimum height=0.28cm] (lb) {};
+      \node[font=\tiny, right=0.04cm of lb] {Backward};
+ 
+    \end{tikzpicture}
+    \vspace{2pt}
+  \end{block}
+ 
+  \vspace{2pt}
+ 
+  \begin{block}{\small Applications}
+    \vspace{1pt}\footnotesize
+    Speech recognition \textbullet\ NER \textbullet\ Machine translation (encoder) \textbullet\ Sentiment analysis
+    \vspace{1pt}
+  \end{block}
+\end{columns}
+\end{frame}
+%-------------------backpropagation---------------
+
+%-----------------------
+\begin{frame}[shrink=15]{BiRNN Backpropagation}
+\begin{columns}[T]
+ 
+  %-------- LEFT --------
+  \column{0.50\textwidth}
+ 
+  \begin{block}{\small Forward Equations (Recap)}
+    \vspace{1pt}\footnotesize
+    \textbf{Forward RNN} \hfill
+    $\overrightarrow{a}_t = \bW_f x_t + \bU_f \overrightarrow{h}_{t-1} + \bb_f, \quad
+     \overrightarrow{h}_t = \phi(\overrightarrow{a}_t)$
+    \vspace{3pt}
+ 
+    \textbf{Backward RNN} \hfill
+    $\overleftarrow{a}_t = \bW_b x_t + \bU_b \overleftarrow{h}_{t+1} + \bb_b, \quad
+     \overleftarrow{h}_t = \phi(\overleftarrow{a}_t)$
+    \vspace{3pt}
+ 
+    \textbf{Output layer} \hfill
+     $o_t=\bW_y^f\overrightarrow{h}_t+\bW_y^f\overleftarrow{h}_t +b_y ~~~( or ~\bW_y h_t + \bb_y)$ where $\bW_y =[\bW_y^f~~ \bW_y^b],\quad \hat{y}_t = g(o_t)$
+    \vspace{2pt}
+  \end{block}
+ 
+  \vspace{3pt}
+ 
+  \begin{block}{\small Parameters}
+    \vspace{2pt}
+    \centering\footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{}lp{3.6cm}l@{}}
+      \toprule
+      \textbf{Parameter} & \textbf{Meaning} & \textbf{Dim} \\
+      \midrule
+      $\bW_f,\bW_b$ & Input-to-hidden weight  & $h \times d$ \\
+      $\bU_f,\bU_b$ & Hidden-to-hidden weight & $h \times h$ \\
+      $\bb_f,\bb_b$ & Bias                    & $h$ \\
+      $\bW_y$       & Output weight           & $k \times 2h$ \\
+      $\bb_y$       & Output bias             & $k$ \\
+      $\hat{y}_t$   & Prediction              & $k$ \\
+      \bottomrule
+    \end{tabular}
+    \vspace{2pt}
+  \end{block}
+
+  \begin{exampleblock}{\small Dimensions}
+    \vspace{2pt}\footnotesize
+    \textcolor{blue!80!black}{%
+      $x_t \in \R^d$,\quad
+      $\overrightarrow{h}_t,\,\overleftarrow{h}_t \in \R^h$,\quad
+      $h_t = [\overrightarrow{h}_t\,;\,\overleftarrow{h}_t] \in \R^{2h}$, $\bW_y^f,~ \bW_y^b \in \R^{k \times h}$
+    }
+    \vspace{1pt}
+  \end{exampleblock}
+ 
+  %-------- RIGHT --------
+  \column{0.46\textwidth}
+ 
+  \begin{block}{\small BiRNN Backpropagation Chain}
+    \vspace{4pt}
+    \centering
+ 
+    % ---- inline TikZ diagram replacing the missing figure ----
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\linewidth]{figures/birnn.PNG}
+        \caption{Caption}
+        \label{fig:placeholder}
+    \end{figure}
+  \end{block}
+ 
+  \vspace{3pt}
+
+\end{columns}
+\end{frame}
+%-------------------
+%==============================================
+% FRAME 1 — RNN Weight Gradient Matrix
+%==============================================
+%==============================================
+% FRAME 1 — Output + Forward RNN Gradients
+%==============================================
+\begin{frame}[shrink=20]{BiRNN Gradient Matrices - Output \& Forward RNN}
+\begin{columns}[T]
+ 
+  \column{0.48\textwidth}
+ 
+  \begin{block}{\small Step 1: Output Layer Gradients}
+    \vspace{1pt}\footnotesize
+    \[ \delta o_t = \tfrac{\partial \cl}{\partial o_t}, \qquad
+       \delta h_t = \bW_y^\top \delta o_t \]
+    Output weight gradients:
+    \[ \tfrac{\partial\cl}{\partial\bW_y} = \textstyle\sum_t \delta o_t h_t^\top, \qquad
+       \tfrac{\partial\cl}{\partial\bb_y} = \textstyle\sum_t \delta o_t \]
+  \end{block}
+ 
+  \vspace{2pt}
+ 
+  \begin{exampleblock}{\small Step 2: Forward RNN Hidden Gradients}
+    \vspace{1pt}\footnotesize
+    Total gradient at $\overrightarrow{h}_t$:
+    \[ \delta\overrightarrow{h}_t = {\bW_y^f}^T \delta o_t+ \bU_f^\top \delta\overrightarrow{a}_{t+1} \]
+    \[(\overrightarrow{h}_t \rightarrow o_t \rightarrow \cl_t, \overrightarrow{h}_t  \rightarrow \overrightarrow{a}_{t+1} \rightarrow \cl) \]
+    Through activation:
+    \[ \delta\overrightarrow{a}_t = \delta\overrightarrow{h}_t \odot \phi'(\overrightarrow{a}_t) \]
+    \[(\overrightarrow{a}_t \rightarrow \overrightarrow{h}_t \rightarrow \cl)\]  
+  \end{exampleblock}
+ 
+  \vspace{2pt}
+ 
+  \begin{exampleblock}{\small Step 3: Forward RNN Weight Gradients}
+    \vspace{1pt}\footnotesize
+    $\tfrac{\partial\cl}{\partial\bW_f} = \textstyle\sum_t \delta\overrightarrow{a}_t x_t^\top$,\quad
+    $\tfrac{\partial\cl}{\partial\bU_f} = \textstyle\sum_t \delta\overrightarrow{a}_t \overrightarrow{h}_{t-1}^\top$,\quad
+    $\tfrac{\partial\cl}{\partial\bb_f} = \textstyle\sum_t \delta\overrightarrow{a}_t$
+  \end{exampleblock}
+ 
+  \column{0.48\textwidth}
+ 
+  \begin{exampleblock}{\small Step 4: Backward RNN Local Gradients}
+    \vspace{1pt}\footnotesize
+    Total gradient at $\overleftarrow{h}_t$:
+    \[ \delta\overleftarrow{h}_t ={ \bW_y^b}^T \delta o_t + \bU_b^\top \delta\overleftarrow{a}_{t-1} \]
+    Through activation:
+    \[ \delta\overleftarrow{a}_t = \delta\overleftarrow{h}_t \odot \phi'(\overleftarrow{a}_t) \]
+  \end{exampleblock}
+ 
+  \vspace{2pt}
+ 
+  \begin{exampleblock}{\small Step 5: Backward RNN Weight Gradients}
+    \vspace{1pt}\footnotesize
+    $\tfrac{\partial\cl}{\partial\bW_b} = \textstyle\sum_t \delta\overleftarrow{a}_t x_t^\top$,\quad
+    $\tfrac{\partial\cl}{\partial\bU_b} = \textstyle\sum_t \delta\overleftarrow{a}_t \overleftarrow{h}_{t+1}^\top$,\quad
+    $\tfrac{\partial\cl}{\partial\bb_b} = \textstyle\sum_t \delta\overleftarrow{a}_t$
+  \end{exampleblock}
+ 
+  \vspace{2pt}
+ 
+  \begin{alertblock}{\small BPTT Directions}
+    \vspace{1pt}\footnotesize
+    \begin{tabular}{@{}lll@{}}
+      & \textbf{Forward RNN} & \textbf{Backward RNN} \\
+      Forward pass  & $\xrightarrow{\;t=1\to T\;}$ & $\xleftarrow{\;t=T\to 1\;}$ \\[2pt]
+      Backprop      & $\xleftarrow{\;t=T\to 1\;}$ & $\xrightarrow{\;t=1\to T\;}$ \\
+    \end{tabular}
+    \vspace{1pt}
+  \end{alertblock}
+ 
+\end{columns}
+\end{frame}
+ 
+%==============================================
+% FRAME 2 — Full Gradient Summary Table
+%==============================================
+\begin{frame}[shrink=15]{BiRNN Gradient Matrices — Complete Summary}
+\begin{columns}[T]
+ 
+  \column{0.55\textwidth}
+ 
+  \begin{block}{\small Complete BiRNN Gradient Matrix Table}
+    \vspace{3pt}
+    \centering\footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{}cllll@{}}
+      \toprule
+      \textbf{RNN} & \textbf{Param} & \textbf{Gradient Matrix} & \textbf{Shape} \\
+      \midrule
+      \multirow{3}{*}{Output}
+        & $\bW_y$ & $\sum_{t=1}^T \delta o_t\, h_t^\top$ & $k \times 2h$ \\
+        & $\bb_y$ & $\sum_{t=1}^T \delta o_t$             & $k$ \\[2pt]
+      \midrule
+      \multirow{3}{*}{Forward}
+        & $\bW_f$ & $\sum_{t=1}^T \delta\overrightarrow{a}_t x_t^\top$ & $h \times d$ \\
+        & $\bU_f$ & $\sum_{t=1}^T \delta\overrightarrow{a}_t \overrightarrow{h}_{t-1}^\top$ & $h \times h$ \\
+        & $\bb_f$ & $\sum_{t=1}^T \delta\overrightarrow{a}_t$ & $h$ \\[2pt]
+      \midrule
+      \multirow{3}{*}{Backward}
+        & $\bW_b$ & $\sum_{t=1}^T \delta\overleftarrow{a}_t x_t^\top$ & $h \times d$ \\
+        & $\bU_b$ & $\sum_{t=1}^T \delta\overleftarrow{a}_t \overleftarrow{h}_{t+1}^\top$ & $h \times h$ \\
+        & $\bb_b$ & $\sum_{t=1}^T \delta\overleftarrow{a}_t$ & $h$ \\
+      \bottomrule
+    \end{tabular}
+    \vspace{2pt}
+  \end{block}
+ 
+  \column{0.42\textwidth}
+ 
+  \begin{block}{\small Local Gradient Reference}
+    \vspace{3pt}
+    \centering\footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{}ll@{}}
+      \toprule
+      \textbf{Gradient} & \textbf{Formula} \\
+      \midrule
+      $\delta h_t$ & $\bW_y^\top \delta o_t$ \\
+      $\delta\overrightarrow{h}_t$ & $\delta\overrightarrow{h}_t^{(y)} + \bU_f^\top \delta\overrightarrow{a}_{t+1}$ \\
+      $\delta\overrightarrow{a}_t$ & $\delta\overrightarrow{h}_t \odot \phi'(\overrightarrow{a}_t)$ \\
+      $\delta\overrightarrow{h}_{t-1}$ & $\bU_f^\top \delta\overrightarrow{a}_t$ \\[2pt]
+      \midrule
+      $\delta\overleftarrow{h}_t$ & $\delta\overleftarrow{h}_t^{(y)} + \bU_b^\top \delta\overleftarrow{a}_{t-1}$ \\
+      $\delta\overleftarrow{a}_t$ & $\delta\overleftarrow{h}_t \odot \phi'(\overleftarrow{a}_t)$ \\
+      $\delta\overleftarrow{h}_{t+1}$ & $\bU_b^\top \delta\overleftarrow{a}_t$ \\
+      \bottomrule
+    \end{tabular}
+    \vspace{2pt}
+  \end{block}
+ 
+  \vspace{3pt}
+ 
+  \begin{exampleblock}{\small Dimensions \& Input Gradient}
+    \vspace{2pt}\footnotesize
+    $x_t \in \R^d$,\quad
+    $\overrightarrow{h}_t, \overleftarrow{h}_t \in \R^h$,\quad
+    $h_t \in \R^{2h}$,\quad
+    $\hat{y}_t \in \R^k$\\[3pt]
+    \textcolor{red!70!black}{\textbf{Input gradient:}}\;
+    $\delta x_t = \bW_f^\top \delta\overrightarrow{a}_t + \bW_b^\top \delta\overleftarrow{a}_t$
+    \vspace{1pt}
+  \end{exampleblock}
+ 
+\end{columns}
+\end{frame}
+\end{document}

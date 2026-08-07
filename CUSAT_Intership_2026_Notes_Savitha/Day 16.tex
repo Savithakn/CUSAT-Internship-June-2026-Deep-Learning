@@ -1,0 +1,4406 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{cancel}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, decorations.pathreplacing}
+
+% ── Colours ───────────────────────────────────────────────────────────────────
+\definecolor{oxfordblue}{RGB}{0, 33, 71}
+\definecolor{oxfordmid}{RGB}{52, 93, 143}
+\definecolor{oxfordlight}{RGB}{220, 231, 245}
+\definecolor{accent}{RGB}{180, 95, 6}
+
+
+\definecolor{cQ}{RGB}{220,235,255}
+\definecolor{cK}{RGB}{255,235,220}
+\definecolor{cV}{RGB}{225,245,225}
+\definecolor{cZ}{RGB}{245,230,255}
+
+% Attention colors
+\definecolor{cQ}{RGB}{220,235,255}   % Query
+\definecolor{cK}{RGB}{255,235,220}   % Key
+\definecolor{cV}{RGB}{225,245,225}   % Value
+\definecolor{cS}{RGB}{255,248,210}   % Scores
+\definecolor{cZ}{RGB}{245,230,255}   % Output
+
+% ── Minimalist Beamer Theme ───────────────────────────────────────────────────
+\usetheme{default}
+\usecolortheme[named=oxfordblue]{structure}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{frametitle}{fg=white, bg=oxfordblue}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{itemize item}{fg=oxfordblue}
+\setbeamercolor{itemize subitem}{fg=oxfordmid}
+\setbeamercolor{enumerate item}{fg=oxfordblue}
+\setbeamercolor{block title}{fg=white, bg=oxfordblue}
+\setbeamercolor{block body}{fg=black, bg=oxfordlight}
+\setbeamercolor{block title alerted}{fg=white, bg=accent}
+\setbeamercolor{block body alerted}{fg=black, bg=oxfordlight}
+\setbeamercolor{footline}{fg=oxfordblue}
+
+\setbeamerfont{frametitle}{size=\normalsize, series=\bfseries}
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{block title}{size=\small, series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+
+% ── Watermark ─────────────────────────────────────────────────────────────────
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[rotate=35, opacity=0.06, text=oxfordblue,
+      font=\fontsize{9pt}{11pt}\selectfont\bfseries, align=center]
+      at (current page.center) {%
+      Lecture Notes on Internship Programme June 2026, CUSAT\\[2pt]
+      Dr.\ Savitha K.\,N., Deep Learning Course};
+  \end{tikzpicture}%
+}
+
+% ── Footline ──────────────────────────────────────────────────────────────────
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.6\paperwidth, ht=2.2ex, dp=1ex, left, leftskip=0.3cm]{footline}%
+      \footnotesize\textit{Lecture Notes by Dr.\ Savitha K.\,N.}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.4\paperwidth, ht=2.2ex, dp=1ex, right, rightskip=0.3cm]{footline}%
+      \footnotesize Transformers \hspace{0.5em} \insertframenumber/\inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ── Frametitle ────────────────────────────────────────────────────────────────
+\setbeamertemplate{frametitle}{%
+  \vskip0pt%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=0.52cm, dp=0.2cm, leftskip=0.4cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle%
+  \end{beamercolorbox}%
+}
+
+% ── tcolorbox styles ─────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+\newtcolorbox{defbox}[1]{colback=oxfordlight, colframe=oxfordblue,
+  fonttitle=\small\bfseries, title={Definition: #1},
+  left=4pt, right=4pt, top=3pt, bottom=3pt, boxrule=0.8pt}
+\newtcolorbox{idea}{colback=oxfordlight, colframe=oxfordblue,
+  fonttitle=\small\bfseries, title={Key Idea},
+  left=4pt, right=4pt, top=3pt, bottom=3pt, boxrule=0.8pt}
+\newtcolorbox{remarkbox}{colback=white, colframe=oxfordblue,
+  fonttitle=\small\bfseries, title={Remark},
+  left=4pt, right=4pt, top=3pt, bottom=3pt, boxrule=0.6pt,
+  borderline={0.6pt}{0pt}{oxfordblue, dashed}}
+
+% ── TikZ styles ───────────────────────────────────────────────────────────────
+\tikzset{
+  blk/.style={rectangle, rounded corners=3pt, draw=oxfordblue, fill=oxfordlight,
+    minimum width=1.8cm, minimum height=0.6cm, font=\scriptsize\bfseries, align=center},
+  ablk/.style={rectangle, rounded corners=3pt, draw=accent, fill=accent!15,
+    minimum width=1.8cm, minimum height=0.6cm, font=\scriptsize\bfseries, align=center},
+  gblk/.style={rectangle, rounded corners=3pt, draw=oxfordmid, fill=oxfordblue!10,
+    minimum width=1.8cm, minimum height=0.6cm, font=\scriptsize, align=center},
+  rblk/.style={rectangle, rounded corners=3pt, draw=red!60!black, fill=red!8,
+    minimum width=1.8cm, minimum height=0.6cm, font=\scriptsize, align=center},
+  flow/.style={-{Stealth[length=2mm]}, oxfordblue, thick},
+  aflow/.style={-{Stealth[length=2mm]}, accent, thick},
+  % token box styles — one per colour, no cellcolor needed
+  tI/.style={rectangle,rounded corners=2pt,draw=oxfordblue,
+    fill={rgb,255:red,255;green,220;blue,170},
+    minimum height=0.50cm,font=\scriptsize\bfseries,align=center,inner xsep=4pt},
+  tL/.style={rectangle,rounded corners=2pt,draw=oxfordblue,
+    fill={rgb,255:red,170;green,230;blue,190},
+    minimum height=0.50cm,font=\scriptsize\bfseries,align=center,inner xsep=4pt},
+  tM/.style={rectangle,rounded corners=2pt,draw=oxfordblue,
+    fill={rgb,255:red,190;green,205;blue,255},
+    minimum height=0.50cm,font=\scriptsize\bfseries,align=center,inner xsep=4pt},
+  tD/.style={rectangle,rounded corners=2pt,draw=oxfordblue,
+    fill={rgb,255:red,180;green,240;blue,240},
+    minimum height=0.50cm,font=\scriptsize\bfseries,align=center,inner xsep=4pt},
+  tS/.style={rectangle,rounded corners=2pt,draw=oxfordblue,
+    fill={rgb,255:red,220;green,190;blue,255},
+    minimum height=0.50cm,font=\scriptsize\bfseries,align=center,inner xsep=4pt},
+  tP/.style={rectangle,rounded corners=2pt,draw=oxfordblue,
+    fill={rgb,255:red,210;green,210;blue,210},
+    minimum height=0.50cm,font=\scriptsize\bfseries,align=center,inner xsep=4pt},
+  tN/.style={rectangle,rounded corners=2pt,draw=oxfordblue,fill=white,
+    minimum height=0.50cm,font=\scriptsize,align=center,inner xsep=4pt}
+}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bZ}{\mathbf{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dmod}{d_{\mathrm{model}}}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+% ══════════════════════════════════════════════════════════════════════════════
+
+% ── Slide 1: Title ────────────────────────────────────────────────────────────
+\begin{frame}
+\begin{center}
+{\colorbox{oxfordblue}{\parbox{0.96\textwidth}{\centering\vspace{8pt}%
+{\Large\bfseries\color{white} Transformers}\\[4pt]
+{\normalsize\color{oxfordlight} Attention Is All You Need}\\[4pt]
+{\small\color{oxfordlight} Deep Learning Course -- Day 16}%
+\vspace{8pt}}}}
+\end{center}
+\vspace{8pt}
+\begin{center}
+{\small\color{oxfordmid} Dr.\ Savitha K.\,N.\\
+Department of Mathematics\\ Mahatma Gandhi Govt.\ Arts College, Mahe}\\[6pt]
+{\footnotesize\color{gray} Internship Programme -- June 2026, CUSAT}
+\end{center}
+\end{frame}
+
+% ── Slide 2: The Problem with RNNs ───────────────────────────────────────────
+\begin{frame}{The Problem with Recurrent Models}
+\begin{columns}[T]
+\column{0.52\textwidth}
+{\small
+The Transformer was designed to fix the \textbf{structural problems} of recurrent models.
+RNNs and LSTMs process sequences \textbf{one step at a time}, which causes three fundamental issues:
+
+\vspace{8pt}
+\begin{enumerate}\setlength\itemsep{6pt}
+  \item \textbf{Slow training} -- each step must wait for the previous one; no parallelism across time.
+  \item \textbf{Weak long-range dependencies} -- information from early tokens must survive many multiplications and fades.
+  \item \textbf{Hard to scale} -- sequential bottleneck limits how large and deep these models can be trained.
+\end{enumerate}
+}
+\column{0.46\textwidth}
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[blk, minimum width=1.1cm] (h1) {$h_1$};
+  \node[blk, minimum width=1.1cm, right=0.4cm of h1] (h2) {$h_2$};
+  \node[blk, minimum width=1.1cm, right=0.4cm of h2] (h3) {$h_3$};
+  \node[blk, minimum width=1.1cm, right=0.4cm of h3] (hn) {$h_T$};
+  \draw[flow](h1)--(h2);\draw[flow](h2)--(h3);\draw[flow,dashed](h3)--(hn);
+  \node[gblk, minimum width=1.1cm, below=0.45cm of h1] (x1) {$x_1$};
+  \node[gblk, minimum width=1.1cm, below=0.45cm of h2] (x2) {$x_2$};
+  \node[gblk, minimum width=1.1cm, below=0.45cm of h3] (x3) {$x_3$};
+  \node[gblk, minimum width=1.1cm, below=0.45cm of hn] (xn) {$x_T$};
+  \draw[flow](x1)--(h1);\draw[flow](x2)--(h2);\draw[flow](x3)--(h3);\draw[flow](xn)--(hn);
+  \draw[aflow, bend left=50] (h1) to node[above, font=\tiny, color=accent]{signal fades} (hn);
+  \node[font=\tiny, color=oxfordmid, below=0.15cm of x1, xshift=1.5cm]
+    {Sequential -- step $t$ waits for $t{-}1$};
+\end{tikzpicture}
+\end{center}
+\vspace{6pt}
+\begin{remarkbox}
+{\small Vanishing gradients make it hard for RNNs to learn
+dependencies across more than $\sim$50 tokens.}
+\end{remarkbox}
+\end{columns}
+\end{frame}
+
+% ── Slide 3: The Central Move ─────────────────────────────────────────────────
+\begin{frame}{The Transformer's Central Move}
+\begin{columns}[T]
+\column{0.52\textwidth}
+{\small
+The Transformer makes \textbf{one decisive change}:
+
+\vspace{6pt}
+\begin{center}
+{\color{red!70!black}\textbf{\color{red!70!black}$\cancel{\text{Recurrence}}$}} \quad$\longrightarrow$\quad {\color{oxfordblue}\textbf{Self-Attention}}
+\end{center}
+\vspace{6pt}
+
+Instead of passing a hidden state from step to step, \textbf{self-attention} lets every
+position in the sequence \textbf{directly look at every other position in a single step}.
+
+\vspace{8pt}
+This one change delivers:
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \textbf{Parallel computation} -- all positions processed simultaneously.
+  \item \textbf{Direct long-range connections} -- no path longer than one attention step.
+  \item \textbf{Scalability} -- can be trained on massive datasets with GPUs/TPUs efficiently.
+\end{itemize}
+}
+\column{0.46\textwidth}
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[ablk, minimum width=1.1cm] (t1) {$x_1$};
+  \node[ablk, minimum width=1.1cm, right=0.55cm of t1] (t2) {$x_2$};
+  \node[ablk, minimum width=1.1cm, right=0.55cm of t2] (t3) {$x_3$};
+  \node[ablk, minimum width=1.1cm, right=0.55cm of t3] (t4) {$x_T$};
+  \foreach \s in {t1,t2,t3,t4}{
+    \foreach \e in {t1,t2,t3,t4}{
+      \ifx\s\e\else
+        \draw[-{Stealth[length=1.5mm]}, accent!50, thin, bend left=18] (\s) to (\e);
+      \fi
+    }
+  }
+  \node[font=\tiny, color=oxfordmid, below=0.9cm of t2, xshift=0.3cm]
+    {Every token attends to every other -- in parallel};
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{idea}
+\textbf{Attention replaces recurrence, and that is what makes the Transformer work.}
+\end{idea}
+\end{columns}
+\end{frame}
+
+% ── Slide 4: Definition ───────────────────────────────────────────────────────
+\begin{frame}{What Is a Transformer?}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{defbox}{Transformer}
+{\small
+The \textbf{Transformer} is a neural network architecture that models sequential data
+using \textbf{self-attention} and \textbf{feed-forward layers}, enabling parallel processing
+and effective learning of long-range dependencies.
+Introduced in the landmark paper:\textit{``Attention Is All You Need''} by
+\hspace{8pt}Vaswani et al., NeurIPS 2017.
+}
+\end{defbox}
+{\small
+\textbf{Unlike RNNs/LSTMs, Transformers:}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Do \textbf{not} process sequences step-by-step.
+  \item Use \textbf{parallel computation} across all positions.
+  \item Apply a \textbf{self-attention mechanism} that directly models relationships between any two positions.
+  \item Avoid vanishing gradients through \textbf{residual connections} and \textbf{layer normalisation}.
+\end{itemize}
+}
+\column{0.44\textwidth}
+\begin{center}
+\begin{tikzpicture}[node distance=0.42cm, every node/.style={font=\scriptsize}]
+  \node[gblk, minimum width=2.6cm] (inp) {Input Tokens};
+  \node[blk, minimum width=2.6cm, above=0.32cm of inp] (emb) {Embedding\\+ Positional Enc.};
+  \node[ablk, minimum width=2.6cm, above=0.32cm of emb] (sa) {Self-Attention};
+  \node[gblk, minimum width=2.6cm, above=0.32cm of sa] (ln1) {Add \& Norm};
+  \node[blk, minimum width=2.6cm, above=0.32cm of ln1] (ffn) {Feed-Forward};
+  \node[gblk, minimum width=2.6cm, above=0.32cm of ffn] (ln2) {Add \& Norm};
+  \node[blk, minimum width=2.6cm, above=0.32cm of ln2] (out) {Output};
+  \draw[flow](inp)--(emb);\draw[flow](emb)--(sa);\draw[flow](sa)--(ln1);
+  \draw[flow](ln1)--(ffn);\draw[flow](ffn)--(ln2);\draw[flow](ln2)--(out);
+  \draw[flow,dashed,oxfordmid](sa.west)--++(-0.3,0)|-(ln1.west);
+  \draw[flow,dashed,oxfordmid](ffn.west)--++(-0.3,0)|-(ln2.west);
+  \node[font=\tiny, color=oxfordmid, right=0.1cm of ln1]{residual};
+  \node[font=\tiny, color=oxfordmid, right=0.1cm of ln2]{residual};
+  \node[draw=oxfordblue, dashed, rounded corners=4pt,
+    fit=(sa)(ln1)(ffn)(ln2), inner sep=3pt] (box) {};
+  \node[font=\tiny\bfseries, color=blue, right=0.17cm of box, rotate=90,
+    anchor=south]{$\times N$ layers};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\end{frame}
+
+
+% ── Slide 6: Applications ─────────────────────────────────────────────────────
+\begin{frame}{Why Transformers Matter -- Applications}
+\begin{columns}[T]
+\column{0.5\textwidth}
+{\small
+\textbf{Natural Language Processing:}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Machine translation
+  \item Text summarisation
+  \item Question answering
+  \item Language modelling (GPT, Claude, Gemini)
+  \item Named-entity recognition
+\end{itemize}
+\vspace{6pt}
+\textbf{Computer Vision:}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Image classification (Vision Transformer -- ViT)
+  \item Object detection (DETR)
+  \item Image generation (DiT, DALL-E)
+\end{itemize}
+}
+\column{0.48\textwidth}
+{\small
+\textbf{Multi-modal \& Science:}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Text-to-image (Stable Diffusion)
+  \item Protein structure prediction (AlphaFold~2)
+  \item Drug discovery
+  \item DNA sequence modelling
+\end{itemize}
+\vspace{6pt}
+\textbf{Audio:}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Speech recognition (Whisper)
+  \item Music generation (MusicGen)
+\end{itemize}
+}
+\end{columns}
+\begin{remarkbox}
+{\small The Transformer is arguably the most impactful architecture in the history of deep learning.
+Every major AI system since 2020 -- GPT-4, Claude, Gemini, AlphaFold -- is built on it.}
+\end{remarkbox}
+\end{frame}
+%----------------
+\begin{frame}{Transformer Architecture}
+A Transformer mainly consists of:
+
+\begin{columns}
+    \column{0.48\textwidth}\small
+    \begin{enumerate}
+    \item \textbf{Input Embedding} 
+    \item \textbf{Positional Encoding}
+    \item \textbf{Encoder Stack}
+    \item \textbf{Decoder Stack}
+    \item \textbf{Multi Head Self-Attention Mechanism}
+    \item \textbf{Masked Multi-Head Attention}
+    \item \textbf{Cross Attention}
+    \item \textbf{Feed Forward Neural Network}
+    \item \textbf{Residual Connection and Layer Normalization}
+    \item \textbf{Linear Layer}
+    \item \textbf{Softmax Output Layer}    
+\end{enumerate}
+    \column{0.48\textwidth}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.7\linewidth]{figures/transformers_arc.jpg}
+        %\caption{Transformer Architecture}
+        \label{fig:placeholder}
+    \end{figure}
+
+\end{columns}   
+\end{frame}
+%---------------
+ 
+% ── Tokenization Slide 1: Definition & Types ─────────────────────────────────
+\begin{frame}{Tokenization}
+\begin{columns}[T]
+\column{0.52\textwidth}
+{\small
+Transformers do \textbf{not} understand text directly - they understand
+\textbf{sequences of numbers}. Tokenization converts raw text into small units
+called \textbf{tokens}, which are then processed numerically.
+ 
+\vspace{6pt}
+\textbf{Types of tokenization:}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{Word-level} -- each word is one token.
+  \item \textbf{Character-level} -- each character is one token.
+  \item \textbf{Sub-word} -- words split into reusable sub-units. \textcolor{accent}{\textbf{(Used in Transformers)}}
+\end{itemize}
+ 
+\vspace{6pt}
+\begin{defbox}{Sub-word Tokenization}
+{\small Sub-word tokenization splits text into meaningful sub-units that are
+\textbf{smaller than words but larger than characters}. Instead of treating a
+word as one unit, it is broken into reusable pieces.}
+\end{defbox}
+ 
+\vspace{4pt}
+\begin{center}
+\colorbox{oxfordlight}{\small
+\texttt{unhappiness} $\;\to\;$ \texttt{["un",\ "happi",\ "ness"]}
+}
+\end{center}
+}
+\column{0.46\textwidth}
+{\small
+\textbf{Popular sub-word algorithms:}
+ 
+\vspace{5pt}
+\begin{enumerate}\setlength\itemsep{6pt}
+  \item \textbf{Byte-Pair Encoding (BPE)}\\
+  {\footnotesize Merges the most frequent adjacent pairs iteratively.\\
+  Used in: GPT-2, RoBERTa.}
+ 
+  \item \textbf{WordPiece}\\
+  {\footnotesize Merges pairs that maximise language-model likelihood.\\
+  Used in: BERT.}
+ 
+  \item \textbf{Unigram Language Model}\\
+  {\footnotesize Probabilistic; keeps the most likely sub-word segmentation.\\
+  Used in: SentencePiece (T5, LLaMA).}
+\end{enumerate}
+}
+\end{columns}
+\end{frame}
+ 
+% ── Tokenization Slide 2: Vocabulary & Integer IDs ───────────────────────────
+\begin{frame}[shrink=15]{Converting Tokens to Integer IDs}
+\begin{columns}[T]
+\column{0.50\textwidth}
+{\small
+After tokenization, every token must be converted into a \textbf{numerical ID}
+before it can be passed to the embedding layer.
+ 
+\vspace{5pt}
+\begin{idea}
+{\small The \textbf{vocabulary} is a fixed dictionary of all known tokens.
+Each token is assigned a unique integer ID.
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Pre-trained models: vocabulary is \textbf{predefined}.
+  \item Training from scratch: vocabulary is \textbf{learned} from the training corpus, then fixed.
+\end{itemize}}
+\end{idea}
+ 
+\vspace{5pt}
+\textbf{Example:} sentence \texttt{"I Love mathematics"}\\[3pt]
+After sub-word tokenization:
+\begin{center}
+\colorbox{oxfordlight}{\small\texttt{["I",\ "love",\ "math",\ "emat",\ "ics"]}}
+\end{center}
+ 
+{\scriptsize
+\renewcommand{\arraystretch}{1.2}
+
+{\footnotesize
+\textbf{Vocabulary sizes:}\\[3pt]
+Original Transformer:$|\mathcal{V}| = 37{,}000$\\[2pt]
+GPT-2:$|\mathcal{V}| = 50{,}257$\\[2pt]
+BERT:$|\mathcal{V}| = 30{,}522$
+}
+}
+}
+\column{0.48\textwidth}
+{\small
+\textbf{Integer ID sequence:}
+ 
+\vspace{4pt}
+\begin{center}
+\begin{tikzpicture}[node distance=0.42cm]
+  \foreach \w/\i in {I/0, love/1, math/2, emat/3, ics/4}{
+    \node[ablk, minimum width=1.15cm, minimum height=0.54cm,
+          xshift=\i*1.22cm, font=\scriptsize] (w\i) {\texttt{\w}};
+  }
+  \foreach \id/\i in {12/0, 300/1, 5100/2, 28600/3, 1200/4}{
+    \node[blk, minimum width=1.15cm, minimum height=0.50cm,
+          xshift=\i*1.22cm, yshift=-0.95cm, font=\scriptsize] (id\i) {\textbf{\id}};
+    \draw[flow,thin](w\i)--(id\i);
+  }
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{6pt}
+\[
+\mathbf{t} = [12,\ 300,\ 5100,\ 28600,\ 1200]
+\]
+ 
+
+\begin{remarkbox}
+{\small The Transformer \textbf{never sees the words}. It only sees:
+\[ [12,\ 300,\ 5100,\ 28600,\ 1200] \]
+These IDs are what the embedding layer uses to fetch vectors.}
+\end{remarkbox}
+}
+\end{columns}
+\end{frame}
+ 
+% ── Tokenization Slide 3: Mathematical Representation ────────────────────────
+
+%-------------------
+
+% ── Tokenization Slide 1: Three Sentences ────────────────────────────────────
+\begin{frame}{Tokenization -- Word-Level: Three Sentences}
+\begin{columns}[T]
+\column{0.50\textwidth}
+{\small
+Consider three sentences of \textbf{different lengths}:
+ 
+\vspace{6pt}
+\begin{center}
+{\scriptsize
+\colorbox{oxfordlight}{\parbox{0.92\linewidth}{
+\textbf{S1:} \texttt{The cat sat .}\\[3pt]
+\textbf{S2:} \texttt{The dog ran on the mat .}\\[3pt]
+\textbf{S3:} \texttt{A cat and a dog play .}
+}}
+}
+\end{center}
+ 
+\vspace{8pt}
+\textbf{Step 1 -- Tokenize each sentence:}
+ 
+\vspace{4pt}
+{\scriptsize
+\begin{tabular}{cl}
+\toprule
+\textbf{Sentence} & \textbf{Tokens} \\
+\midrule
+S1 & \texttt{[The]\ [cat]\ [sat]\ [.]} \\
+S2 & \texttt{[The]\ [dog]\ [ran]\ [on]\ [the]\ [mat]\ [.]} \\
+S3 & \texttt{[A]\ [cat]\ [and]\ [a]\ [dog]\ [play]\ [.]} \\
+\bottomrule
+\end{tabular}
+}
+ 
+\vspace{8pt}
+\textbf{Step 2 -- Collect all unique words:}
+ 
+\vspace{4pt}
+{\scriptsize
+\colorbox{oxfordlight}{\parbox{0.92\linewidth}{
+\texttt{.\ \ A\ \ The\ \ a\ \ and\ \ cat\ \ dog\ \ mat\ \ on\ \ play\ \ ran\ \ sat\ \ the}
+}}
+}
+ 
+\vspace{4pt}
+{\footnotesize\color{oxfordmid}
+Sorted alphabetically $\to$ 13 unique tokens $\to$ Vocabulary size $V = 13$.}
+}
+ 
+\column{0.48\textwidth}
+{\small
+\textbf{Step 3 -- Assign integer IDs:}
+ 
+\vspace{4pt}
+{\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{clc}
+\toprule
+\textbf{ID} & \textbf{Token} & \textbf{Notes} \\
+\midrule
+0  & \texttt{.}    & punctuation \\
+1  & \texttt{A}    & capital \\
+2  & \texttt{The}  & capital \\
+3  & \texttt{a}    & lowercase \\
+4  & \texttt{and}  & \\
+5  & \texttt{cat}  & \\
+6  & \texttt{dog}  & \\
+7  & \texttt{mat}  & \\
+8  & \texttt{on}   & \\
+9  & \texttt{play} & \\
+10 & \texttt{ran}  & \\
+11 & \texttt{sat}  & \\
+12 & \texttt{the}  & lowercase \\
+\bottomrule
+\end{tabular}
+}
+\vspace{4pt}
+\begin{remarkbox}
+{\scriptsize \textbf{Note:} \texttt{The} (ID 2) and \texttt{the} (ID 12) are treated as
+\emph{different} tokens in case-sensitive tokenization.
+In practice many tokenizers lowercase everything first.}
+\end{remarkbox}
+}
+\end{columns}
+\end{frame}
+ 
+% ── Tokenization Slide 2: Integer ID Sequences ────────────────────────────────
+\begin{frame}{Integer ID Sequences for Each Sentence}
+\begin{columns}[T]
+\column{0.52\textwidth}
+{\small
+\textbf{Step 4 -- Convert each sentence to its integer ID sequence:} 
+\textbf{S1:} \texttt{The cat sat .}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \w/\id/\i in {The/2/0, cat/5/1, sat/11/2, ./0/3}{
+    \node[ablk, minimum width=1.55cm, minimum height=0.55cm,
+          xshift=\i*1.65cm, font=\scriptsize] (ws1\i) {\texttt{\w}};
+    \node[blk,  minimum width=1.55cm, minimum height=0.50cm,
+          xshift=\i*1.65cm, yshift=-0.95cm, font=\scriptsize] (is1\i) {\textbf{\id}};
+    \draw[flow,thin](ws1\i)--(is1\i);
+  }
+\end{tikzpicture}
+\end{center}
+\textbf{S2:} \texttt{The dog ran on the mat .}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \w/\id/\i in {The/2/0, dog/6/1, ran/10/2, on/8/3, the/12/4, mat/7/5, ./0/6}{
+    \node[ablk, minimum width=0.88cm, minimum height=0.52cm,
+          xshift=\i*0.94cm, font=\tiny] (ws2\i) {\texttt{\w}};
+    \node[blk,  minimum width=0.88cm, minimum height=0.48cm,
+          xshift=\i*0.94cm, yshift=-0.90cm, font=\tiny] (is2\i) {\textbf{\id}};
+    \draw[flow,thin](ws2\i)--(is2\i);
+  }
+\end{tikzpicture}
+\end{center} 
+\textbf{S3:} \texttt{A cat and a dog play .}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \w/\id/\i in {A/1/0, cat/5/1, and/4/2, a/3/3, dog/6/4, play/9/5, ./0/6}{
+    \node[ablk, minimum width=0.88cm, minimum height=0.52cm,
+          xshift=\i*0.94cm, font=\tiny] (ws3\i) {\texttt{\w}};
+    \node[blk,  minimum width=0.88cm, minimum height=0.48cm,
+          xshift=\i*0.94cm, yshift=-0.90cm, font=\tiny] (is3\i) {\textbf{\id}};
+    \draw[flow,thin](ws3\i)--(is3\i);
+  }
+\end{tikzpicture}
+\end{center}
+}
+ 
+\column{0.46\textwidth}
+{\small
+\textbf{Summary of ID sequences:}
+ 
+\vspace{5pt}
+{\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{clc}
+\toprule
+ & \textbf{Integer ID Sequence} & \textbf{Length}\\
+\midrule
+S1 & $[2,\ 5,\ 11,\ 0]$ & 4 \\[2pt]
+S2 & $[2,\ 6,\ 10,\ 8,\ 12,\ 7,\ 0]$ & 7 \\[2pt]
+S3 & $[1,\ 5,\ 4,\ 3,\ 6,\ 9,\ 0]$ & 7 \\
+\bottomrule
+\end{tabular}
+}
+ 
+\vspace{8pt}
+\begin{idea}
+{\small The three sentences have \textbf{different lengths} (4 and 7 tokens). In a batch,
+shorter sequences are padded with a special \texttt{[PAD]} token (e.g.\ ID $= 13$)
+so all sequences in the batch are the same length.}
+\end{idea}
+ 
+\vspace{6pt}
+\textbf{After padding S1 to length 7:}
+
+\begin{center}
+\begin{tikzpicture}
+  \foreach \id/\i in {2/0, 5/1, 11/2, 0/3}{
+    \node[blk, minimum width=0.80cm, minimum height=0.50cm,
+          xshift=\i*0.86cm, font=\scriptsize] {\textbf{\id}};
+  }
+  \foreach \i in {4,5,6}{
+    \node[gblk, minimum width=0.80cm, minimum height=0.50cm,
+          xshift=\i*0.86cm, font=\scriptsize\color{gray}] {PAD};
+  }
+\end{tikzpicture}
+\end{center}
+\vspace{3pt}
+{\footnotesize\color{oxfordmid} Padding tokens are masked out during attention so they do not affect learning.}
+}
+\end{columns}
+\end{frame}
+%--------------
+
+% ── Slide 1: Definition ───────────────────────────────────────────────────────
+\begin{frame}[shrink=10]{Embedding Matrix -- Definition}
+\begin{columns}[T]
+\column{0.52\textwidth}
+{\small
+After token IDs are produced, each ID must be converted into a
+\textbf{real-valued vector} that the Transformer can compute with.
+This is done via the \textbf{embedding matrix}.
+
+\begin{defbox}{Embedding Matrix}
+The \textbf{embedding matrix} $E \in \mathbb{R}^{|\mathcal{V}| \times d}$ is a
+learnable matrix with one row per vocabulary token. Given a token with
+integer ID $t_i$, its embedding vector is obtained by a \textbf{row lookup}:
+\[
+  \mathbf{e}_i = E[t_i, \;:\;] \in \mathbb{R}^{d}
+\]
+where $d = d_{\text{model}}$ is the embedding dimension.
+\end{defbox}}
+
+
+\column{0.46\textwidth}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\scriptsize}, node distance=0.5cm]
+ 
+  % Matrix visual
+  \node at (0, 0) { 
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{c|cccc}
+      \textbf{ID} & $d_1$ & $d_2$ & $\cdots$ & $d_d$ \\
+      \hline
+      $0$ & $e_{0,1}$ & $e_{0,2}$ & $\cdots$ & $e_{0,d}$ \\
+      $1$ & $e_{1,1}$ & $e_{1,2}$ & $\cdots$ & $e_{1,d}$ \\
+      $\vdots$ & $\vdots$ & $\vdots$ & & $\vdots$ \\
+      \rowcolor{yellow!20}
+      $t_i$ & $e_{t_i,1}$ & $e_{t_i,2}$ & $\cdots$ & $e_{t_i,d}$ \\
+      $\vdots$ & $\vdots$ & $\vdots$ & & $\vdots$ \\
+      $|\mathcal{V}|-1$ & $e_{V,1}$ & $e_{V,2}$ & $\cdots$ & $e_{V,d}$ \\
+    \end{tabular}
+  };
+ 
+  % Brace and label
+  \draw[aflow, thick] (2.4, -0.35) -- ++(1.0, 0)
+    node[right, color=accent, font=\scriptsize\bfseries]
+      {$\mathbf{e}_i \in \mathbb{R}^d$};
+ 
+  \node[color=oxfordblue, font=\scriptsize\bfseries] at (0, -3.1)
+    {$E \in \mathbb{R}^{|\mathcal{V}| \times d}$};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+{\textbf{Key properties:}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item $E$ has shape $|\mathcal{V}| \times d$\,: one row per token, $d$ columns.
+  \item Each row is a \textbf{dense vector} in $\mathbb{R}^d$ -- not one-hot.
+  \item $E$ is \textbf{randomly initialised} and \textbf{learned end-to-end} during training.
+  \item Similar tokens (e.g.\ \texttt{cat}, \texttt{dog}) learn \textbf{similar row vectors}.
+  \item Typical values: $d = 512$ (original Transformer), $768$ (BERT), $1024$ (GPT-2 large).
+\end{itemize}
+}
+\end{frame}
+%--------------
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 1 – Setup
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}[shrink=10]{Embedding Matrix -- Setup: Sentences, Vocabulary and IDs}
+\begin{columns}[T]
+\column{0.4\textwidth}
+{\small
+\textbf{Two sentences:}
+\vspace{4pt}
+\begin{center}
+\colorbox{oxfordlight}{\parbox{0.93\linewidth}{%
+  \textbf{S1:} \texttt{I love maths}\\[3pt]
+  \textbf{S2:} \texttt{I love deep learning}}}
+\end{center}
+ 
+\vspace{7pt}
+\textbf{Tokens:}
+ 
+\vspace{3pt}
+{\scriptsize\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ll}
+\toprule
+ & \textbf{Tokens}\\
+\midrule
+S1 & \texttt{[I]\ [love]\ [maths]}\\
+S2 & \texttt{[I]\ [love]\ [deep]\ [learning]}\\
+\bottomrule
+\end{tabular}}
+ 
+\vspace{7pt}
+\textbf{Vocabulary (6 tokens + PAD):}
+ 
+\vspace{3pt}
+
+ 
+\vspace{5pt}
+{\scriptsize\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{cl}
+\toprule \textbf{ID} & \textbf{Token}\\ \midrule
+0 & \texttt{I} \\ 1 & \texttt{love} \\ 2 & \texttt{maths} \\
+3 & \texttt{deep} \\ 4 & \texttt{learning} \\ 5 & \texttt{[PAD]} \\
+\bottomrule
+\end{tabular}}
+}
+ 
+\column{0.6\textwidth}
+{\small\textbf{Integer ID sequences:}}
+ 
+{\small\textbf{S1} (length 3):}
+\vspace{3pt}
+\begin{center}
+\begin{tikzpicture}
+  \node[tI,minimum width=1.4cm] (w0) {\texttt{I}};
+  \node[tL,minimum width=1.4cm,right=0.18cm of w0] (w1) {\texttt{love}};
+  \node[tM,minimum width=1.4cm,right=0.18cm of w1] (w2) {\texttt{maths}};
+  \node[tI,minimum width=1.4cm,below=0.38cm of w0] (d0) {0};
+  \node[tL,minimum width=1.4cm,below=0.38cm of w1] (d1) {1};
+  \node[tM,minimum width=1.4cm,below=0.38cm of w2] (d2) {2};
+  \draw[flow,thin](w0)--(d0);\draw[flow,thin](w1)--(d1);\draw[flow,thin](w2)--(d2);
+  \node[font=\tiny\color{oxfordmid},below=0.06cm of d1]{$\mathbf{t}^{(1)}=[0,\,1,\,2]$ \quad length $=3$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{S2} (length 4):}
+\begin{center}
+\begin{tikzpicture}
+  \node[tI,minimum width=1.3cm] (w0) {\texttt{I}};
+  \node[tL,minimum width=1.3cm,right=0.15cm of w0] (w1) {\texttt{love}};
+  \node[tD,minimum width=1.3cm,right=0.15cm of w1] (w2) {\texttt{deep}};
+  \node[tS,minimum width=1.4cm,right=0.15cm of w2] (w3) {\texttt{learning}};
+  \node[tI,minimum width=1.3cm,below=0.38cm of w0] (d0) {0};
+  \node[tL,minimum width=1.3cm,below=0.38cm of w1] (d1) {1};
+  \node[tD,minimum width=1.3cm,below=0.38cm of w2] (d2) {3};
+  \node[tS,minimum width=1.4cm,below=0.38cm of w3] (d3) {4};
+  \draw[flow,thin](w0)--(d0);\draw[flow,thin](w1)--(d1);
+  \draw[flow,thin](w2)--(d2);\draw[flow,thin](w3)--(d3);
+  \node[font=\tiny\color{oxfordmid},below=0.06cm of d1,xshift=0.3cm]{$\mathbf{t}^{(2)}=[0,\,1,\,3,\,4]$ \quad length $=4$};
+\end{tikzpicture}
+\end{center}
+ 
+\begin{remarkbox}
+{\footnotesize S1 has 3 tokens, S2 has 4. For batching, S1 is padded:
+$\mathbf{t}^{(1)}_{\text{pad}}=[0,1,2,\underbrace{5}_{\texttt{PAD}}]$.}
+\end{remarkbox}
+ 
+\end{columns}
+\end{frame}
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 2 – Full Embedding Matrix
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Full Embedding Matrix $E\in\mathbb{R}^{6\times4}$}
+\begin{columns}[T]
+ 
+\column{0.56\textwidth}
+{\small
+Vocabulary size $|\mathcal{V}|=6$, embedding dimension $d=4$.
+Each row is the \textbf{learned embedding vector} for that token.
+ 
+\vspace{7pt}
+\begin{center}
+\begin{tikzpicture}[node distance=0pt]
+  % header row
+  \node[tN, minimum width=0.55cm] (h0) {\textbf{ID}};
+  \node[tN, minimum width=1.55cm, right=0pt of h0] (h1) {\textbf{Token}};
+  \node[tN, minimum width=1.1cm, right=0pt of h1] (h2) {$d_1$};
+  \node[tN, minimum width=1.1cm, right=0pt of h2] (h3) {$d_2$};
+  \node[tN, minimum width=1.1cm, right=0pt of h3] (h4) {$d_3$};
+  \node[tN, minimum width=1.1cm, right=0pt of h4] (h5) {$d_4$};
+  % rows
+  \foreach \rid/\sty/\tok/\va/\vb/\vc/\vd/\prev in {%
+    0/tI/I/0.91/0.23/{-0.11}/0.67/h0,%
+    1/tL/love/{-0.45}/0.80/0.35/{-0.22}/0row,%
+    2/tM/maths/0.12/{-0.60}/0.74/0.50/1row,%
+    3/tD/deep/0.67/{-0.41}/0.55/0.28/2row,%
+    4/tS/learning/{-0.30}/0.72/0.19/{-0.88}/3row,%
+    5/tP/{[PAD]}/0.00/0.00/0.00/0.00/4row%
+  }{
+    \node[\sty, minimum width=0.55cm, below=0pt of \prev.south west, anchor=north west] (\rid row) {\rid};
+    \node[\sty, minimum width=1.55cm, right=0pt of \rid row] {\texttt{\tok}};
+    \node[\sty, minimum width=1.1cm, right=0pt of \rid row, xshift=1.55cm] {\va};
+    \node[\sty, minimum width=1.1cm, right=0pt of \rid row, xshift=2.65cm] {\vb};
+    \node[\sty, minimum width=1.1cm, right=0pt of \rid row, xshift=3.75cm] {\vc};
+    \node[\sty, minimum width=1.1cm, right=0pt of \rid row, xshift=4.85cm] {\vd};
+  }
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{4pt}
+{\footnotesize\color{oxfordmid}
+\texttt{[PAD]} row is fixed to $\mathbf{0}$ and masked during attention.}
+}
+ 
+\column{0.42\textwidth}
+\begin{defbox}{Embedding Lookup}
+{\small Given token ID $t_i$, the embedding is the $t_i$-th row of $E$:
+\[
+  \mathbf{e}_i = E[\,t_i,\;:\,]\;\in\mathbb{R}^{d}
+\]
+For a sentence of $n$ tokens, stack all rows:
+\[
+  X = \begin{bmatrix}\mathbf{e}_1\\\vdots\\\mathbf{e}_n\end{bmatrix}
+  \in\mathbb{R}^{n\times d}
+\]}
+\end{defbox}
+ 
+\begin{idea}
+{\small Embedding is a \textbf{table lookup} -- not a matrix multiply.
+Token ID $\to$ pick that row from $E$.
+The matrix $E$ is \textbf{learned end-to-end} during training.}
+\end{idea}
+\end{columns}
+\end{frame}
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 3 – Lookup for S1
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Embedding Lookup -- S1: \texttt{"I love maths"}}
+\begin{columns}[T]
+ 
+\column{0.44\textwidth}
+{\small
+ID sequence: $\mathbf{t}^{(1)}=[0,1,2]$\\[4pt]
+Rows \textbf{0, 1, 2} fetched. Rows 3,4,5 unused.
+ 
+\vspace{5pt}
+\begin{tikzpicture}[node distance=0pt]
+  \node[tN,minimum width=0.55cm] (h0) {\textbf{ID}};
+  \node[tN,minimum width=1.55cm,right=0pt of h0] {\textbf{Token}};
+  \node[tN,minimum width=1.1cm,right=0pt of h0,xshift=1.55cm] {$d_1$};
+  \node[tN,minimum width=1.1cm,right=0pt of h0,xshift=2.65cm] {$d_2$};
+  \node[tN,minimum width=1.1cm,right=0pt of h0,xshift=3.75cm] {$d_3$};
+  \node[tN,minimum width=1.1cm,right=0pt of h0,xshift=4.85cm] {$d_4$};
+  % highlighted rows
+  \foreach \rid/\sty/\tok/\va/\vb/\vc/\vd/\prev in {%
+    0/tI/I/0.91/0.23/{-0.11}/0.67/h0,%
+    1/tL/love/{-0.45}/0.80/0.35/{-0.22}/0row,%
+    2/tM/maths/0.12/{-0.60}/0.74/0.50/1row%
+  }{
+    \node[\sty,minimum width=0.55cm,below=0pt of \prev.south west,anchor=north west](\rid row){\rid};
+    \node[\sty,minimum width=1.55cm,right=0pt of \rid row]{\texttt{\tok}};
+    \node[\sty,minimum width=1.1cm,right=0pt of \rid row,xshift=1.55cm]{\va};
+    \node[\sty,minimum width=1.1cm,right=0pt of \rid row,xshift=2.65cm]{\vb};
+    \node[\sty,minimum width=1.1cm,right=0pt of \rid row,xshift=3.75cm]{\vc};
+    \node[\sty,minimum width=1.1cm,right=0pt of \rid row,xshift=4.85cm]{\vd};
+  }
+  % unused rows (grey)
+  \foreach \rid/\tok/\va/\vb/\vc/\vd/\prev in {%
+    3/deep/0.67/{-0.41}/0.55/0.28/2row,%
+    4/learning/{-0.30}/0.72/0.19/{-0.88}/3row,%
+    5/{[PAD]}/0.00/0.00/0.00/0.00/4row%
+  }{
+    \node[tN,minimum width=0.55cm,below=0pt of \prev.south west,anchor=north west](\rid row){\textcolor{gray}{\rid}};
+    \node[tN,minimum width=1.55cm,right=0pt of \rid row]{\textcolor{gray}{\texttt{\tok}}};
+    \node[tN,minimum width=1.1cm,right=0pt of \rid row,xshift=1.55cm]{\textcolor{gray}{\va}};
+    \node[tN,minimum width=1.1cm,right=0pt of \rid row,xshift=2.65cm]{\textcolor{gray}{\vb}};
+    \node[tN,minimum width=1.1cm,right=0pt of \rid row,xshift=3.75cm]{\textcolor{gray}{\vc}};
+    \node[tN,minimum width=1.1cm,right=0pt of \rid row,xshift=4.85cm]{\textcolor{gray}{\vd}};
+  }
+\end{tikzpicture}
+}
+ 
+\column{0.54\textwidth}
+{\small\textbf{Retrieved embedding vectors:}}
+\vspace{5pt}
+ 
+\begin{tikzpicture}[node distance=0.28cm]
+  \node[tI,minimum width=1.3cm] (w0) {\texttt{I}};
+  \node[tL,minimum width=1.3cm,right=0.18cm of w0] (w1) {\texttt{love}};
+  \node[tM,minimum width=1.3cm,right=0.18cm of w1] (w2) {\texttt{maths}};
+  \node[tI,minimum width=1.3cm,below=0.30cm of w0] (id0) {ID=0};
+  \node[tL,minimum width=1.3cm,below=0.30cm of w1] (id1) {ID=1};
+  \node[tM,minimum width=1.3cm,below=0.30cm of w2] (id2) {ID=2};
+  \draw[flow,thin](w0)--(id0);\draw[flow,thin](w1)--(id1);\draw[flow,thin](w2)--(id2);
+  \node[blk,minimum width=4.2cm,below=0.28cm of id1] (lkp) {Lookup rows in $E$};
+  \draw[flow,thin](id0.south)--++(0,-0.10)-|(lkp.north west);
+  \draw[flow,thin](id1)--(lkp);
+  \draw[flow,thin](id2.south)--++(0,-0.10)-|(lkp.north east);
+  \node[tI,minimum width=4.2cm,minimum height=0.52cm,below=0.28cm of lkp,xshift=-0.85cm] (e0)
+    {$[\,0.91,\;0.23,\;{-0.11},\;0.67\,]$};
+  \node[tL,minimum width=4.2cm,minimum height=0.52cm,below=0.14cm of e0] (e1)
+    {$[{-0.45},\;0.80,\;0.35,\;{-0.22}]$};
+  \node[tM,minimum width=4.2cm,minimum height=0.52cm,below=0.14cm of e1] (e2)
+    {$[\,0.12,\;{-0.60},\;0.74,\;0.50\,]$};
+  \draw[flow,thin](lkp.south)--++(0,-0.10)-|(e0.north);
+  \draw[flow,thin](lkp.south)--(e1.north);
+  \draw[flow,thin](lkp.south)--++(0,-0.10)-|(e2.north);
+  \node[font=\tiny\color{oxfordmid},right=0.06cm of e0]{$\mathbf{e}_{\texttt{I}}$};
+  \node[font=\tiny\color{oxfordmid},right=0.06cm of e1]{$\mathbf{e}_{\texttt{love}}$};
+  \node[font=\tiny\color{oxfordmid},right=0.06cm of e2]{$\mathbf{e}_{\texttt{maths}}$};
+\end{tikzpicture}
+ 
+\vspace{5pt}
+\[
+X^{(1)}=
+\begin{bmatrix}
+0.91 & 0.23 & -0.11 & 0.67\\
+-0.45 & 0.80 & 0.35 & -0.22\\
+0.12 & -0.60 & 0.74 & 0.50
+\end{bmatrix}\in\mathbb{R}^{3\times4}
+\]
+\end{columns}
+\end{frame}
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 4 – Padding S1
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}[shrink=10]{Padding S1: \texttt{"I love maths"} $\to$ Length 4}
+\begin{columns}[T]
+ 
+\column{0.50\textwidth}
+{\small
+\textbf{Problem:} All sequences in a batch must share the same length.\\
+S1 has \textbf{3} tokens; S2 has \textbf{4} tokens.\\[5pt]
+\textbf{Solution:} Append \texttt{[PAD]} (ID\,$=5$, zero vector) to S1.
+ 
+\vspace{6pt}
+\textbf{Original S1:}
+\vspace{3pt}
+\begin{center}
+\begin{tikzpicture}
+  \node[tI,minimum width=1.3cm] (w0) {\texttt{I}};
+  \node[tL,minimum width=1.3cm,right=0.15cm of w0] (w1) {\texttt{love}};
+  \node[tM,minimum width=1.3cm,right=0.15cm of w1] (w2) {\texttt{maths}};
+  \node[tI,minimum width=1.3cm,below=0.38cm of w0] (d0) {0};
+  \node[tL,minimum width=1.3cm,below=0.38cm of w1] (d1) {1};
+  \node[tM,minimum width=1.3cm,below=0.38cm of w2] (d2) {2};
+  \draw[flow,thin](w0)--(d0);\draw[flow,thin](w1)--(d1);\draw[flow,thin](w2)--(d2);
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{6pt}
+\textbf{Padded S1 (length 4):}
+\vspace{3pt}
+\begin{center}
+\begin{tikzpicture}
+  \node[tI,minimum width=1.3cm] (w0) {\texttt{I}};
+  \node[tL,minimum width=1.3cm,right=0.15cm of w0] (w1) {\texttt{love}};
+  \node[tM,minimum width=1.3cm,right=0.15cm of w1] (w2) {\texttt{maths}};
+  \node[tP,minimum width=1.3cm,right=0.15cm of w2] (w3) {\texttt{[PAD]}};
+  \node[tI,minimum width=1.3cm,below=0.38cm of w0] (d0) {0};
+  \node[tL,minimum width=1.3cm,below=0.38cm of w1] (d1) {1};
+  \node[tM,minimum width=1.3cm,below=0.38cm of w2] (d2) {2};
+  \node[tP,minimum width=1.3cm,below=0.38cm of w3] (d3) {5};
+  \draw[flow,thin](w0)--(d0);\draw[flow,thin](w1)--(d1);
+  \draw[flow,thin](w2)--(d2);\draw[flow,thin](w3)--(d3);
+  \draw[decorate,decoration={brace,amplitude=4pt},accent,thick]
+    ($(w3.north east)+(0.04,0.04)$)--($(w3.north west)+(-0.04,0.04)$)
+    node[midway,above=4pt,font=\tiny\color{accent}]{added};
+\end{tikzpicture}
+\end{center}
+\[\mathbf{t}^{(1)}_{\text{pad}}=\bigl[0,\;1,\;2,\;\underbrace{5}_{\texttt{PAD}}\bigr]\]
+}
+ 
+\column{0.48\textwidth}
+{\small
+\textbf{PAD row in $E$:}
+$\;\mathbf{e}_{\texttt{PAD}}=[0,\,0,\,0,\,0]$
+ 
+\vspace{6pt}
+\textbf{Padded embedding matrix for S1:}
+\vspace{3pt}
+ 
+\begin{tikzpicture}[node distance=0pt]
+  \node[tN,minimum width=0.55cm] (h0) {\textbf{ID}};
+  \node[tN,minimum width=1.55cm,right=0pt of h0] {\textbf{Token}};
+  \node[tN,minimum width=1.05cm,right=0pt of h0,xshift=1.55cm] {$d_1$};
+  \node[tN,minimum width=1.05cm,right=0pt of h0,xshift=2.60cm] {$d_2$};
+  \node[tN,minimum width=1.05cm,right=0pt of h0,xshift=3.65cm] {$d_3$};
+  \node[tN,minimum width=1.05cm,right=0pt of h0,xshift=4.70cm] {$d_4$};
+  \foreach \rid/\sty/\tok/\va/\vb/\vc/\vd/\prev in {%
+    0/tI/I/0.91/0.23/{-0.11}/0.67/h0,%
+    1/tL/love/{-0.45}/0.80/0.35/{-0.22}/0row,%
+    2/tM/maths/0.12/{-0.60}/0.74/0.50/1row,%
+    5/tP/{[PAD]}/0.00/0.00/0.00/0.00/2row%
+  }{
+    \node[\sty,minimum width=0.55cm,below=0pt of \prev.south west,anchor=north west](\rid row){\rid};
+    \node[\sty,minimum width=1.55cm,right=0pt of \rid row]{\texttt{\tok}};
+    \node[\sty,minimum width=1.05cm,right=0pt of \rid row,xshift=1.55cm]{\va};
+    \node[\sty,minimum width=1.05cm,right=0pt of \rid row,xshift=2.60cm]{\vb};
+    \node[\sty,minimum width=1.05cm,right=0pt of \rid row,xshift=3.65cm]{\vc};
+    \node[\sty,minimum width=1.05cm,right=0pt of \rid row,xshift=4.70cm]{\vd};
+  }
+\end{tikzpicture}
+ 
+\[
+X^{(1)}_{\text{pad}}=
+\begin{bmatrix}
+0.91 & 0.23 & -0.11 & 0.67\\
+-0.45 & 0.80 & 0.35 & -0.22\\
+0.12 & -0.60 & 0.74 & 0.50\\
+0.00 & 0.00 & 0.00 & 0.00
+\end{bmatrix}\in\mathbb{R}^{4\times4}
+\]
+} 
+\begin{remarkbox}
+{\small The \texttt{[PAD]} row is \textbf{masked} in attention: scores set to
+$-\infty$ before softmax so it does not affect other tokens.}
+\end{remarkbox}
+\end{columns}
+\end{frame}
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 5 – Lookup for S2
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Embedding Lookup -- S2: \texttt{"I love deep learning"}}
+\begin{columns}[T]
+ 
+\column{0.44\textwidth}
+{\small
+ID sequence: $\mathbf{t}^{(2)}=[0,1,3,4]$\\[4pt]
+S2 already has length 4 -- \textbf{no padding needed}.\\[4pt]
+Rows \textbf{0,1,3,4} fetched. Rows 2 and 5 unused.
+ 
+\vspace{5pt}
+\begin{tikzpicture}[node distance=0pt]
+  \node[tN,minimum width=0.55cm] (h0) {\textbf{ID}};
+  \node[tN,minimum width=1.55cm,right=0pt of h0] {\textbf{Token}};
+  \node[tN,minimum width=1.05cm,right=0pt of h0,xshift=1.55cm] {$d_1$};
+  \node[tN,minimum width=1.05cm,right=0pt of h0,xshift=2.60cm] {$d_2$};
+  \node[tN,minimum width=1.05cm,right=0pt of h0,xshift=3.65cm] {$d_3$};
+  \node[tN,minimum width=1.05cm,right=0pt of h0,xshift=4.70cm] {$d_4$};
+  % row 0 – I
+  \node[tI,minimum width=0.55cm,below=0pt of h0.south west,anchor=north west](0row){0};
+  \node[tI,minimum width=1.55cm,right=0pt of 0row]{\texttt{I}};
+  \node[tI,minimum width=1.05cm,right=0pt of 0row,xshift=1.55cm]{0.91};
+  \node[tI,minimum width=1.05cm,right=0pt of 0row,xshift=2.60cm]{0.23};
+  \node[tI,minimum width=1.05cm,right=0pt of 0row,xshift=3.65cm]{-0.11};
+  \node[tI,minimum width=1.05cm,right=0pt of 0row,xshift=4.70cm]{0.67};
+  % row 1 – love
+  \node[tL,minimum width=0.55cm,below=0pt of 0row.south west,anchor=north west](1row){1};
+  \node[tL,minimum width=1.55cm,right=0pt of 1row]{\texttt{love}};
+  \node[tL,minimum width=1.05cm,right=0pt of 1row,xshift=1.55cm]{-0.45};
+  \node[tL,minimum width=1.05cm,right=0pt of 1row,xshift=2.60cm]{0.80};
+  \node[tL,minimum width=1.05cm,right=0pt of 1row,xshift=3.65cm]{0.35};
+  \node[tL,minimum width=1.05cm,right=0pt of 1row,xshift=4.70cm]{-0.22};
+  % row 2 unused
+  \node[tN,minimum width=0.55cm,below=0pt of 1row.south west,anchor=north west](2row){\textcolor{gray}{2}};
+  \node[tN,minimum width=1.55cm,right=0pt of 2row]{\textcolor{gray}{\texttt{maths}}};
+  \node[tN,minimum width=1.05cm,right=0pt of 2row,xshift=1.55cm]{\textcolor{gray}{0.12}};
+  \node[tN,minimum width=1.05cm,right=0pt of 2row,xshift=2.60cm]{\textcolor{gray}{-0.60}};
+  \node[tN,minimum width=1.05cm,right=0pt of 2row,xshift=3.65cm]{\textcolor{gray}{0.74}};
+  \node[tN,minimum width=1.05cm,right=0pt of 2row,xshift=4.70cm]{\textcolor{gray}{0.50}};
+  % row 3 – deep
+  \node[tD,minimum width=0.55cm,below=0pt of 2row.south west,anchor=north west](3row){3};
+  \node[tD,minimum width=1.55cm,right=0pt of 3row]{\texttt{deep}};
+  \node[tD,minimum width=1.05cm,right=0pt of 3row,xshift=1.55cm]{0.67};
+  \node[tD,minimum width=1.05cm,right=0pt of 3row,xshift=2.60cm]{-0.41};
+  \node[tD,minimum width=1.05cm,right=0pt of 3row,xshift=3.65cm]{0.55};
+  \node[tD,minimum width=1.05cm,right=0pt of 3row,xshift=4.70cm]{0.28};
+  % row 4 – learning
+  \node[tS,minimum width=0.55cm,below=0pt of 3row.south west,anchor=north west](4row){4};
+  \node[tS,minimum width=1.55cm,right=0pt of 4row]{\texttt{learning}};
+  \node[tS,minimum width=1.05cm,right=0pt of 4row,xshift=1.55cm]{-0.30};
+  \node[tS,minimum width=1.05cm,right=0pt of 4row,xshift=2.60cm]{0.72};
+  \node[tS,minimum width=1.05cm,right=0pt of 4row,xshift=3.65cm]{0.19};
+  \node[tS,minimum width=1.05cm,right=0pt of 4row,xshift=4.70cm]{-0.88};
+  % row 5 unused
+  \node[tN,minimum width=0.55cm,below=0pt of 4row.south west,anchor=north west](5row){\textcolor{gray}{5}};
+  \node[tN,minimum width=1.55cm,right=0pt of 5row]{\textcolor{gray}{\texttt{[PAD]}}};
+  \node[tN,minimum width=1.05cm,right=0pt of 5row,xshift=1.55cm]{\textcolor{gray}{0.00}};
+  \node[tN,minimum width=1.05cm,right=0pt of 5row,xshift=2.60cm]{\textcolor{gray}{0.00}};
+  \node[tN,minimum width=1.05cm,right=0pt of 5row,xshift=3.65cm]{\textcolor{gray}{0.00}};
+  \node[tN,minimum width=1.05cm,right=0pt of 5row,xshift=4.70cm]{\textcolor{gray}{0.00}};
+\end{tikzpicture}
+}
+ 
+\column{0.54\textwidth}
+{\small\textbf{Retrieved embedding vectors:}}
+\vspace{4pt}
+ 
+\begin{tikzpicture}[node distance=0.24cm]
+  \node[tI,minimum width=1.2cm] (w0) {\texttt{I}};
+  \node[tL,minimum width=1.2cm,right=0.12cm of w0] (w1) {\texttt{love}};
+  \node[tD,minimum width=1.2cm,right=0.12cm of w1] (w2) {\texttt{deep}};
+  \node[tS,minimum width=1.35cm,right=0.12cm of w2] (w3) {\texttt{learning}};
+  \node[tI,minimum width=1.2cm,below=0.28cm of w0] (id0) {ID=0};
+  \node[tL,minimum width=1.2cm,below=0.28cm of w1] (id1) {ID=1};
+  \node[tD,minimum width=1.2cm,below=0.28cm of w2] (id2) {ID=3};
+  \node[tS,minimum width=1.35cm,below=0.28cm of w3] (id3) {ID=4};
+  \draw[flow,thin](w0)--(id0);\draw[flow,thin](w1)--(id1);
+  \draw[flow,thin](w2)--(id2);\draw[flow,thin](w3)--(id3);
+  \node[blk,minimum width=5.0cm,below=0.26cm of id1,xshift=0.2cm] (lkp) {Lookup rows in $E$};
+  \draw[flow,thin](id0.south)--++(0,-0.10)-|(lkp.north west);
+  \draw[flow,thin](id1.south)--++(0,-0.06)--(lkp.north);
+  \draw[flow,thin](id2.south)--++(0,-0.10)-|(lkp.north east);
+  \draw[flow,thin](id3.south)--++(0,-0.10)-|(lkp.north east);
+  \node[tI,minimum width=4.4cm,minimum height=0.50cm,below=0.26cm of lkp,xshift=-0.1cm] (e0)
+    {$[\,0.91,\;0.23,\;{-0.11},\;0.67\,]$};
+  \node[tL,minimum width=4.4cm,minimum height=0.50cm,below=0.13cm of e0] (e1)
+    {$[{-0.45},\;0.80,\;0.35,\;{-0.22}]$};
+  \node[tD,minimum width=4.4cm,minimum height=0.50cm,below=0.13cm of e1] (e2)
+    {$[\,0.67,\;{-0.41},\;0.55,\;0.28\,]$};
+  \node[tS,minimum width=4.4cm,minimum height=0.50cm,below=0.13cm of e2] (e3)
+    {$[{-0.30},\;0.72,\;0.19,\;{-0.88}]$};
+  \draw[flow,thin](lkp.south)--++(0,-0.08)-|(e0.north);
+  \draw[flow,thin](lkp.south)--(e1.north);
+  \draw[flow,thin](lkp.south)--++(0,-0.08)-|(e2.north);
+  \draw[flow,thin](lkp.south)--++(0,-0.08)-|(e3.north);
+  \node[font=\tiny\color{oxfordmid},right=0.05cm of e0]{$\mathbf{e}_{\texttt{I}}$};
+  \node[font=\tiny\color{oxfordmid},right=0.05cm of e1]{$\mathbf{e}_{\texttt{love}}$};
+  \node[font=\tiny\color{oxfordmid},right=0.05cm of e2]{$\mathbf{e}_{\texttt{deep}}$};
+  \node[font=\tiny\color{oxfordmid},right=0.05cm of e3]{$\mathbf{e}_{\texttt{learning}}$};
+\end{tikzpicture}
+
+\end{columns}
+
+\[
+X^{(2)}=
+\begin{bmatrix}
+0.91 & 0.23 & -0.11 & 0.67\\
+-0.45 & 0.80 & 0.35 & -0.22\\
+0.67 & -0.41 & 0.55 & 0.28\\
+-0.30 & 0.72 & 0.19 & -0.88
+\end{bmatrix}\in\mathbb{R}^{4\times4}
+\]
+\end{frame}
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 6 – Summary
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Summary -- Both Sentences Through the Embedding Matrix}
+\begin{columns}[T]
+\column{0.50\textwidth}
+{\small
+\begin{center}\textbf{S1 (padded to length 4):}\end{center}
+\[\mathbf{t}^{(1)}_{\text{pad}}=
+  \Bigl[\underbrace{0}_{\texttt{I}},\;
+        \underbrace{1}_{\texttt{love}},\;
+        \underbrace{2}_{\texttt{maths}},\;
+        \underbrace{5}_{\texttt{PAD}}\Bigr]\]
+\[X^{(1)}_{\text{pad}}=
+\begin{bmatrix}
+0.91 & 0.23 & -0.11 & 0.67\\
+-0.45 & 0.80 & 0.35 & -0.22\\
+0.12 & -0.60 & 0.74 & 0.50\\
+0.00 & 0.00 & 0.00 & 0.00
+\end{bmatrix}\in\mathbb{R}^{4\times4}\]
+}
+\column{0.50\textwidth}
+{\small
+\begin{center}\textbf{S2 (no padding needed):}\end{center}
+\[\mathbf{t}^{(2)}=
+  \Bigl[\underbrace{0}_{\texttt{I}},\;
+        \underbrace{1}_{\texttt{love}},\;
+        \underbrace{3}_{\texttt{deep}},\;
+        \underbrace{4}_{\texttt{learning}}\Bigr]\]
+\[X^{(2)}=
+\begin{bmatrix}
+0.91 & 0.23 & -0.11 & 0.67\\
+-0.45 & 0.80 & 0.35 & -0.22\\
+0.67 & -0.41 & 0.55 & 0.28\\
+-0.30 & 0.72 & 0.19 & -0.88
+\end{bmatrix}\in\mathbb{R}^{4\times4}\]
+}
+\end{columns}
+ 
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{idea}
+{\small Shared tokens \texttt{I} and \texttt{love} produce \textbf{identical
+rows} in both sentences -- the matrix $E$ is shared across all inputs.}
+\end{idea}
+\column{0.50\textwidth}
+\begin{remarkbox}
+{\small After embedding, positional encodings are added:
+\[X_{\text{input}} = X + PE\]
+giving the Transformer position information before the encoder.}
+\end{remarkbox}
+\end{columns}
+\end{frame}
+%-------------------
+\begin{frame}{Positional Embedding}
+\begin{defbox}{Positional Embedding}
+     Positional Encoding is a set of vectors added to token embeddings to provide information about the position of each token in the sequence. It injects order into a model that is otherwise order-invariant.
+\end{defbox}
+\begin{block}{}
+     Positional Encoding is a set of vectors added to token embeddings to provide information about the position of each token in the sequence. It injects order into a model that is otherwise order-invariant
+\end{block}
+    
+\end{frame}
+
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 2 — The Problem: Order-Blindness
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{The Problem: Transformers Are Order-Blind}
+\begin{columns}[T]
+  \begin{column}{0.56\textwidth}
+    \textbf{\color{oxfordblue}Why parallelism creates a problem}\\[4pt]
+    \small
+    After embedding, the transformer has a \textbf{matrix of token vectors}.
+    It processes all of them \textbf{simultaneously} — unlike an RNN that reads
+    one at a time. This gives us speed and scale.\\[5pt]
+    But there is a cost: the model sees only a \textbf{bag of vectors}.
+    It has no way of knowing which token came first, second, or third.
+ 
+    \vspace{6pt}
+    \begin{alertblock}{The Core Problem}
+      \small As far as the model is concerned:\\
+      \quad ``\textit{I love cats}'' $\;\equiv\;$
+            ``\textit{cats love I}'' $\;\equiv\;$
+            ``\textit{love I cats}''\\[2pt]
+      All three contain the \emph{same three vectors} and produce
+      \textbf{identical attention weights}.\\
+      Word order carries meaning — we must inject it.
+    \end{alertblock}
+  \end{column}
+ 
+  \begin{column}{0.41\textwidth}
+    \centering\vspace{2pt}
+    \begin{tikzpicture}[scale=0.9]
+      % original
+      \node[font=\footnotesize\bfseries, oxfordblue] at (1.9,3.05) {Original order};
+      \node[tI,minimum width=1.0cm] at (0.6, 2.55) {I};
+      \node[tL,minimum width=1.0cm] at (1.9, 2.55) {love};
+      \node[tM,minimum width=1.0cm] at (3.2, 2.55) {cats};
+      % shuffled
+      \node[font=\footnotesize\bfseries, accent] at (1.9,1.9) {Shuffled order};
+      \node[tM,minimum width=1.0cm] at (0.6, 1.4) {cats};
+      \node[tL,minimum width=1.0cm] at (1.9, 1.4) {love};
+      \node[tI,minimum width=1.0cm] at (3.2, 1.4) {I};
+      % equals
+      \draw[accent, very thick] (0.1,1.0)--(3.7,1.0);
+      \node[font=\small\bfseries, accent] at (1.9, 0.62)
+        {Identical attention weights!};
+      % brace
+      \draw[decorate, decoration={brace,amplitude=5pt}, oxfordmid, thick]
+        (3.85,2.75)--(3.85,1.2)
+        node[midway, right=5pt, font=\scriptsize, oxfordmid, align=left]
+        {same\\vectors};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 3 — The Fix: Adding p_t
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{The Fix: Stamp Each Token with Its Position}
+ 
+\vspace{2pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.92]
+  \node[blk, fill=colL, minimum width=3.0cm] (emb) at (0,0)
+    {Token Embedding\\$\mathbf{E}[\text{token}_t]$};
+  \node[font=\large, oxfordblue] (plus) at (2.2,0) {$+$};
+  \node[ablk, minimum width=3.0cm] (pe) at (4.0,0)
+    {Position Vector\\$p_t$};
+  \node[font=\large, oxfordblue] (eq) at (6.2,0) {$=$};
+  \node[blk, fill=colD, minimum width=3.0cm] (xt) at (8.2,0)
+    {Transformer Input\\$x_t$};
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{6pt}
+\[
+  \boxed{x_t \;=\; \mathbf{E}[\text{token}_t] \;+\; p_t}
+  \qquad p_t \text{ has the \textbf{same size} as } \mathbf{E}[\text{token}_t]
+\]
+ 
+\vspace{4pt}
+\begin{columns}[T]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{What the token is}
+      \small From $\mathbf{E}[\text{token}_t]$: encodes the
+      \textbf{meaning / identity} of the word.
+      The embedding of ``cat'' is the same wherever it appears.
+    \end{block}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{Where it sits}
+      \small From $p_t$: encodes the \textbf{position index} $t=0,1,2,\ldots$
+      The same word at position~0 vs.\ position~5 produces a
+      \emph{different} $x_t$.
+    \end{block}
+  \end{column}
+\end{columns}
+ 
+\vspace{5pt}
+\begin{idea}
+  \small The vector for ``I'' at position~0 $\neq$ ``I'' at position~5.
+  That difference is what lets the model distinguish word order.
+\end{idea}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 4 — The Sinusoidal Formula
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Sinusoidal Positional Encoding — The Formula}
+ 
+\small
+For position $t \in \{0,1,\ldots,T{-}1\}$ and dimension index
+$i \in \bigl\{0,1,\ldots,\tfrac{d_{\text{model}}}{2}{-}1\bigr\}$:
+ 
+\vspace{4pt}
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \begin{block}{}
+      \vspace{-2pt}
+      \begin{align*}
+        p_t[2i]   &= \sin\!\left(\frac{t}{10000^{2i/d_{\text{model}}}}\right)\\[4pt]
+        p_t[2i+1] &= \cos\!\left(\frac{t}{10000^{2i/d_{\text{model}}}}\right)
+      \end{align*}
+      \vspace{-4pt}
+    \end{block}
+    \vspace{4pt}
+    \begin{itemize}\footnotesize
+      \item \textbf{Even} dimensions ($0,2,4,\ldots$) $\to$ \textbf{sine}
+      \item \textbf{Odd} dimensions ($1,3,5,\ldots$) $\to$ \textbf{cosine}
+      \item Each pair $(2i,\,2i{+}1)$ encodes \textbf{one frequency}
+      \item Denominator $10000^{2i/d}$ sets the wavelength
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \vspace{2pt}
+    \begin{tikzpicture}[scale=0.78, every node/.style={font=\scriptsize}]
+      % frequency spectrum bar
+      % simple three-colour frequency bar
+      \fill[accent!90!white]   (0,0)    rectangle (1.72,0.45);
+      \fill[oxfordmid!60!white](1.72,0) rectangle (3.46,0.45);
+      \fill[oxfordblue!40!white](3.46,0) rectangle (5.18,0.45);
+      \node[accent, font=\scriptsize\bfseries] at (0.25,0.72) {fast};
+      \node[oxfordblue, font=\scriptsize\bfseries] at (4.93,0.72) {slow};
+      \draw[->,accent,thin] (0.25,0.58)--(0.25,0.46);
+      \draw[->,oxfordblue,thin] (4.93,0.58)--(4.93,0.46);
+      \draw[oxfordblue,thin] (0,0) rectangle (5.18,0.45);
+      \node at (2.59,-0.28) {dimension index $i$: low \hfill high};
+      % labels
+      \node[accent] at (0.5,  -0.65) {$i{=}0$};
+      \node[oxfordmid] at (2.59,-0.65) {$i{=}d/4$};
+      \node[oxfordblue] at (4.7, -0.65) {$i{=}d/2$};
+      \draw[accent, <->] (0,-1.0)--(1.04,-1.0)
+        node[midway,below,font=\tiny] {short $\lambda$};
+      \draw[oxfordblue, <->] (3.6,-1.0)--(5.18,-1.0)
+        node[midway,below,font=\tiny] {long $\lambda$};
+    \end{tikzpicture}
+ 
+    \vspace{8pt}
+    \footnotesize
+    {\color{accent}\textbf{Low $i$}} $\Rightarrow$ small denominator
+    $\Rightarrow$ \textbf{fast oscillation}\\
+    \hspace*{1em}(fine-grained, distinguishes nearby positions)\\[3pt]
+    {\color{oxfordblue}\textbf{High $i$}} $\Rightarrow$ large denominator
+    $\Rightarrow$ \textbf{slow oscillation}\\
+    \hspace*{1em}(coarse-grained, encodes overall location)
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 5 — Why Sine and Cosine? (The Reasons)
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Why Sine and Cosine? — The Design Reasons}
+\small
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{defbox}{1.\ Bounded output $[-1,1]$}
+      \footnotesize Sine and cosine always stay in $[-1,1]$.
+      This keeps the positional vectors on the same scale as
+      token embeddings, so addition $x_t = e_t + p_t$ is numerically stable.
+      No clipping or normalisation needed.
+    \end{defbox}
+    \vspace{4pt}
+ 
+    \begin{defbox}{2.\ Every position gets a unique vector}
+      \footnotesize At different frequencies, no two positions $t_1 \neq t_2$
+      produce identical vectors.  The combination acts like a
+      \textbf{multi-frequency fingerprint}.
+    \end{defbox}
+    \vspace{4pt}
+ 
+   
+ 
+  \end{column}
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{defbox}{4.\ No learnable parameters}
+      \footnotesize The encoding is fully determined by the formula.
+      Zero training cost, no risk of position overfitting,
+      and the same encoding works for any sequence.
+    \end{defbox}
+    \vspace{4pt}
+ 
+    \begin{defbox}{5.\ Generalises to unseen lengths}
+      \footnotesize Because the formula can be evaluated at any $t$,
+      the model can handle sequences longer than those seen during training
+      without modification.
+    \end{defbox}
+    \vspace{4pt}
+ 
+    
+  \end{column}
+\end{columns}
+ \begin{defbox}{3.\ Smooth \& continuous}
+      \footnotesize Sine/cosine vary \emph{smoothly}.  Nearby positions get
+      \emph{similar} vectors, so the model can generalise:
+      ``position 5 and position 6 are close.''
+    \end{defbox}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 6 — The Clock Analogy
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Intuition: The Clock Analogy}
+\begin{columns}[T]
+  %----- left: text ----------------------------------------------------------
+  \begin{column}{0.50\textwidth}
+    \small
+    Think of a clock with hands moving at \textbf{different speeds}:
+    \begin{itemize}\small
+      \item {\color{accent}\textbf{Second hand}} — fast, tells fine detail, repeats quickly
+      \item {\color{oxfordmid}\textbf{Minute hand}} — medium speed, coarser time
+      \item {\color{oxfordblue}\textbf{Hour hand}} — slow, tells the big picture
+    \end{itemize}
+ 
+    \vspace{4pt}
+    Together, three hands at different speeds give
+    \emph{every moment} a \textbf{unique reading}.
+ 
+    \vspace{6pt}
+    \textbf{Positional encoding does the same}, but with
+    \emph{many} ``hands'' (dimensions):
+ 
+    \begin{itemize}\small
+      \item {\color{accent}\textbf{Low dimensions}} = fast oscillations
+            $\Rightarrow$ distinguish \emph{nearby} positions
+      \item {\color{oxfordblue}\textbf{High dimensions}} = slow oscillations
+            $\Rightarrow$ encode \emph{overall} location in the sequence
+    \end{itemize}
+ 
+    \vspace{4pt}
+    Combined, every position $t$ gets a unique fingerprint,
+    and \emph{similar positions get similar fingerprints}.
+  \end{column}
+  %----- right: clock TikZ ---------------------------------------------------
+  \begin{column}{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.60]
+      % clock face
+      \draw[oxfordblue, thick] (0,0) circle (2.1cm);
+      \foreach \a in {0,30,...,330}
+        \draw[oxfordblue] (\a:1.85cm)--(\a:2.1cm);
+      \foreach \a in {0,90,180,270}
+        \draw[oxfordblue,thick] (\a:1.7cm)--(\a:2.1cm);
+      % hands
+      \draw[oxfordblue, ultra thick, line cap=round] (0,0)--(55:1.3cm)
+        node[right, font=\tiny\bfseries, oxfordblue] {h};
+      \draw[oxfordmid, thick, line cap=round] (0,0)--(140:1.75cm)
+        node[left, font=\tiny\bfseries, oxfordmid] {m};
+      \draw[accent, thin, line cap=round] (0,0)--(295:1.95cm)
+        node[below right, font=\tiny\bfseries, accent] {s};
+      \fill[oxfordblue] (0,0) circle (2.5pt);
+ 
+      % PE mapping below clock
+      \node[font=\scriptsize, align=center] at (0,-2.35) {\textbf{PE dimensions}};
+ 
+      % three labelled boxes
+      \node[rectangle, draw=accent, fill=accent!12, rounded corners=2pt,
+            font=\tiny\bfseries, inner sep=3pt, minimum width=1.4cm]
+            (fd) at (-2.0,-3.1) {low dims\newline(fast)};
+      \node[rectangle, draw=oxfordmid, fill=oxfordmid!12, rounded corners=2pt,
+            font=\tiny\bfseries, inner sep=3pt, minimum width=1.4cm]
+            (md) at (0,-3.1) {mid dims\newline(medium)};
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight, rounded corners=2pt,
+            font=\tiny\bfseries, inner sep=3pt, minimum width=1.4cm]
+            (sd) at (2.0,-3.1) {high dims\newline(slow)};
+ 
+      % arrows from hands to boxes
+      \draw[->, accent, thin, shorten >=1pt]
+        ($(0,0)+(295:2.1cm)$) to[out=270,in=90] (fd.north);
+      \draw[->, oxfordmid, thin, shorten >=1pt]
+        ($(0,0)+(140:2.1cm)$) to[out=200,in=90] (md.north);
+      \draw[->, oxfordblue, thin, shorten >=1pt]
+        ($(0,0)+(55:2.1cm)$) to[out=10,in=90] (sd.north);
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+ 
+\vspace{2pt}
+\begin{idea}
+  \small Multiple frequencies $\Rightarrow$ unique, smooth, position-aware vectors.
+\end{idea}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 7 — Worked Example Setup (T=6, d=4)
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Worked Example: $T=6$,\ $d_{\text{model}}=4$}
+\small
+Consider a sequence of length $T=6$ with $d_{\text{model}}=4$.
+Each position vector $p_t$ has \textbf{4 components}.
+ 
+\vspace{4pt}
+\textbf{Step 1 — Map dimensions to index $i$:}
+\begin{center}
+\begin{tikzpicture}[scale=0.88]
+  \node[tI, minimum width=2.4cm] at (0,0) {dim 0 \& dim 1\\$i = 0$};
+  \node[tD, minimum width=2.4cm] at (3.2,0) {dim 2 \& dim 3\\$i = 1$};
+  \node[font=\scriptsize, accent] at (0,-0.55) {even=sin, odd=cos};
+  \node[font=\scriptsize, oxfordblue] at (3.2,-0.55) {even=sin, odd=cos};
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{2pt}
+\textbf{Step 2 — Compute divisors:}
+\[
+  10000^{2\cdot0/4} = 10000^{0} = 1
+  \qquad\qquad
+  10000^{2\cdot1/4} = 10000^{0.5} = 100
+\]
+ 
+\vspace{2pt}
+\textbf{Step 3 — Structure of each row $p_t$:}
+\[
+  p_t = \Bigl[
+    \underbrace{\sin(t/1)}_{\text{dim }0},\quad
+    \underbrace{\cos(t/1)}_{\text{dim }1},\quad
+    \underbrace{\sin(t/100)}_{\text{dim }2},\quad
+    \underbrace{\cos(t/100)}_{\text{dim }3}
+  \Bigr]
+\]
+ 
+\vspace{2pt}
+\begin{columns}[T]
+  \begin{column}{0.47\textwidth}
+    \begin{alertblock}{$i=0$: fast — divisor $=1$}
+      \footnotesize $\sin(t/1)$, $\cos(t/1)$: completes a full cycle in
+      $\approx 6$ steps. Values change \emph{dramatically} each position.
+    \end{alertblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{$i=1$: slow — divisor $=100$}
+      \footnotesize $\sin(t/100)$, $\cos(t/100)$: barely moves for
+      $t=0\ldots5$. Encodes coarse, global location.
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 8 — The Full PE Table
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{The Positional Encoding Table ($T=6$,\ $d=4$)}
+\small
+For each position $t$, compute the four components using the two frequencies:
+ 
+\vspace{4pt}
+\begin{center}
+\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{c|*{2}{>{\color{accent}}c}*{2}{>{\color{oxfordblue}}c}}
+\toprule
+ & \multicolumn{2}{c}{\color{accent}\textbf{fast ($i=0$)}} &
+   \multicolumn{2}{c}{\color{oxfordblue}\textbf{slow ($i=1$)}}\\[1pt]
+ & \textbf{dim 0} & \textbf{dim 1} & \textbf{dim 2} & \textbf{dim 3}\\
+ & $\sin(t/1)$ & $\cos(t/1)$ & $\sin(t/100)$ & $\cos(t/100)$\\
+\midrule
+$t=0$ & \phantom{$-$}$0.000$ & \phantom{$-$}$1.000$ & $0.000$ & $1.000$\\
+$t=1$ & \phantom{$-$}$0.841$ & \phantom{$-$}$0.540$ & $0.010$ & $1.000$\\
+$t=2$ & \phantom{$-$}$0.909$ & $-0.416$             & $0.020$ & $1.000$\\
+$t=3$ & \phantom{$-$}$0.141$ & $-0.990$             & $0.030$ & $1.000$\\
+$t=4$ & $-0.757$             & $-0.654$             & $0.040$ & $0.999$\\
+$t=5$ & $-0.959$             & \phantom{$-$}$0.284$ & $0.050$ & $0.999$\\
+\bottomrule
+\end{tabular}
+\end{center}
+ 
+\vspace{5pt}
+\begin{columns}[T]
+  \begin{column}{0.47\textwidth}
+    {\color{accent}\textbf{Going \emph{down} a column}} ($t$ varies):
+    \begin{itemize}\footnotesize
+      \item Dim 0 \& 1 oscillate \textbf{rapidly} — big changes each row
+      \item Dim 2 \& 3 move \textbf{very slowly} — almost constant here
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    {\color{oxfordblue}\textbf{Going \emph{across} a row}} ($t$ fixed):
+    \begin{itemize}\footnotesize
+      \item Each row is a \textbf{unique position fingerprint}
+      \item Mix of fast-changing and slow-changing values
+      \item No two rows are identical
+    \end{itemize}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 9 — Visualising Three Frequencies
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Visualising Three Frequencies of Sinusoidal PE}
+\begin{columns}[T]
+  %--- left: pgfplots --------------------------------------------------------
+  \begin{column}{0.56\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=7.2cm, height=4.8cm,
+        xlabel={Position $t$},
+        ylabel={$\sin(t/\omega)$},
+        xmin=0, xmax=50, ymin=-1.3, ymax=1.6,
+        xtick={0,10,20,30,40,50},
+        ytick={-1,-0.5,0,0.5,1},
+        tick label style={font=\scriptsize},
+        label style={font=\scriptsize},
+        grid=both, grid style={gray!15},
+        % legend BELOW the plot — no overlap
+        legend style={
+          at={(0.5,-0.30)},
+          anchor=north,
+          legend columns=1,
+          font=\scriptsize,
+          draw=oxfordblue,
+          fill=white,
+          inner sep=3pt,
+          row sep=0pt,
+        },
+        legend cell align={left},
+      ]
+        % fast: i=0, ω=1
+        \addplot[accent, thick, solid, domain=0:50, samples=200]
+          {sin(deg(x/1))};
+        \addlegendentry{$i{=}0$: $\sin(t/1)$\quad (fast, dim 0)}
+ 
+        % medium: i=2, ω≈46
+        \addplot[oxfordmid, thick, dashed, domain=0:50, samples=200]
+          {sin(deg(x/7.62))};
+        \addlegendentry{$i{=}2$: $\sin(t/{\approx}46)$ (medium, dim 4)}
+ 
+        % slow: i=4, ω≈2154
+        \addplot[oxfordblue, thick, dotted, line width=1.2pt,
+                 domain=0:50, samples=200]
+          {sin(deg(x/46.4))};
+        \addlegendentry{$i{=}4$: $\sin(t/{\approx}2154)$ (slow, dim 8)}
+      \end{axis}
+    \end{tikzpicture}
+  \end{column}
+  %--- right: observations ---------------------------------------------------
+  \begin{column}{0.41\textwidth}
+    \vspace{2pt}
+    \begin{block}{{\color{green}Fast} ($i=0$, dim 0)}
+      \footnotesize Many full cycles - easily distinguishes $t{=}1$ from $t{=}2$.
+      \textbf{Fine-grained position detail.}
+    \end{block}
+    \vspace{2pt}
+    \begin{block}{{\color{red}Medium} ($i=2$, dim 4)}
+      \footnotesize About one cycle over 50 positions.
+      \textbf{Mid-range sequence structure.}
+    \end{block}
+    \vspace{2pt}
+    \begin{block}{{\color{yellow}Slow} ($i=4$, dim 8)}
+      \footnotesize Fraction of a cycle — barely moves.
+      \textbf{Encodes global position:} early vs late in the sequence.
+    \end{block}
+    \vspace{2pt}
+    \begin{remarkbox}
+      \footnotesize A full model has $d/2$ such frequency pairs working together.
+      The attention mechanism reads all of them simultaneously to locate each token.
+    \end{remarkbox}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 10 — Key Properties of Sinusoidal PE
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Properties of Sinusoidal Positional Encoding}
+\small
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \begin{defbox}{Uniqueness}
+      Every position $t$ gets a \textbf{distinct} vector.
+      No two rows of the PE matrix are the same.
+    \end{defbox}\vspace{3pt}
+    \begin{defbox}{Smoothness}
+      Similar positions $\Rightarrow$ similar PE vectors.
+      Positions 5 and 6 are ``close'' in PE space —
+      the model learns that nearby tokens relate.
+    \end{defbox}\vspace{3pt}
+    \begin{defbox}{No learned parameters}
+      Fully pre-computed.  Zero training cost,
+      no overfitting, works on any input length.
+    \end{defbox}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{defbox}{Length generalisation}
+      The formula evaluates at any $t$, including lengths
+      never seen during training.
+    \end{defbox}\vspace{3pt}
+    \begin{defbox}{Linear offset property}
+      $\mathrm{PE}(t{+}k) = M_k\,\mathrm{PE}(t)$
+      where $M_k$ is a rotation matrix.
+      Attention can learn to shift by $k$ steps using
+      a simple linear operation.
+    \end{defbox}\vspace{3pt}
+    \begin{remarkbox}
+      \footnotesize\textbf{Modern extensions all keep this core idea}:\\
+      Learned PE (BERT) $\cdot$ Relative PE (T5) $\cdot$
+      Rotary PE / RoPE (LLaMA, Gemma, Mistral)
+    \end{remarkbox}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 11 — Summary
+%─────────────────────────────────────────────────────────
+%------------------
+
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 2 — Definition + What changes
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{The Encoder: Definition and Purpose}
+ 
+\begin{defbox}{Encoder}
+  \small The encoder in a Transformer is a stack of identical layers that
+  transforms an input sequence into a sequence of \textbf{contextualized
+  vector representations} by allowing each input token to attend to all
+  other tokens using self-attention.
+\end{defbox}
+
+\begin{columns}[T]
+  \begin{column}{0.54\textwidth}
+    \small
+    The encoder's job is to build \textbf{rich, contextualized
+    representations} of every input token.\\[5pt]
+    It takes token vectors that each only know about
+    \emph{themselves}, and produces vectors where each one has
+    \textbf{absorbed information from all the others}.
+
+    \[
+      \underbrace{\bX \in \R^{T\times d_{\text{model}}}}_{\text{input}}
+      \;\longrightarrow\;
+      \underbrace{\bZ \in \R^{T\times d_{\text{model}}}}_{\text{output}}
+    \]
+ 
+    \begin{remarkbox}
+      \small \textbf{Shape unchanged}: $T$ tokens, each $d_{\text{model}}$-dim.
+      Only the \emph{content} changes: from ``what this token is''
+      to ``what this token \emph{means in context}.''
+    \end{remarkbox}
+  \end{column}
+ 
+  \begin{column}{0.42\textwidth}
+    \begin{alertblock}{Example}
+      \small Consider the word \textbf{``bank''}:\\[4pt]
+      \textit{``I went to the \textbf{bank} to deposit money''}\\[3pt]
+      \textit{``We sat on the \textbf{bank} of the river''}\\[5pt]
+      The embedding of ``bank'' is \textbf{identical} going in.
+      After the encoder, the two representations look
+      \textbf{very different}: one has absorbed
+      \textit{financial context}, the other
+      \textit{water-related context}.
+    \end{alertblock}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 3 — Stack of N blocks
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Stack of $N$ Identical Encoder Blocks}
+ 
+%\vspace{2pt}
+\[
+  \bX
+  \;\xrightarrow{\text{Block}_1}\;
+  \mathbf{H}^{(1)}
+  \;\xrightarrow{\text{Block}_2}\;
+  \mathbf{H}^{(2)}
+  \;\xrightarrow{\;\cdots\;}\;
+  \mathbf{H}^{(N-1)}
+  \;\xrightarrow{\text{Block}_N}\;
+  \bZ
+\]
+ 
+%\vspace{4pt}
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \small
+    The encoder is \textbf{not} a single layer - it is a
+    \textbf{stack of $N$ identical blocks}, applied one after another.
+ 
+    %\vspace{5pt}
+    \begin{itemize}
+      \item Each block has the \textbf{same architecture} but its own
+            separate set of \textbf{learned parameters}
+      \item Stacking blocks lets the model build representations
+            \textbf{in stages}:\\[2pt]
+            \footnotesize
+            \hspace{0.5em}{\color{accent}\textbf{Early layers}}
+              - tend to capture local syntax\\
+            \hspace{0.5em}{\color{oxfordblue}\textbf{Deeper layers}}
+              - capture longer-range, more abstract relationships
+    \end{itemize}
+ 
+    %\vspace{4pt}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lcc}
+      \toprule
+      \textbf{Model} & \boldmath$N$ & \boldmath$d_{\text{model}}$\\
+      \midrule
+      Original paper & 6   & 512  \\
+      BERT-Base      & 12  & 768  \\
+      BERT-Large     & 24  & 1024 \\
+      GPT-3          & 96  & 12288\\
+      \bottomrule
+    \end{tabular}
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.88,
+    eb/.style={rectangle, rounded corners=4pt, draw=oxfordblue,
+      fill=oxfordlight, minimum width=3.6cm, minimum height=0.72cm,
+      font=\small\bfseries, align=center}]
+
+  \node[tI, minimum width=3.6cm] (inp) at (0,0)
+      {$\mathbf{X}$ \ (input tokens)};
+  \node[eb] (b1) at (0,1.05) {Encoder Block 1};
+  \node[eb] (b2) at (0,2.10) {Encoder Block 2};
+
+  % dots — no arrows touch this node
+  \node[font=\large\bfseries, oxfordblue] (vd) at (0,2.90) {$\vdots$};
+
+  \node[eb] (bn) at (0,3.70) {Encoder Block $N$};
+  \node[tL, minimum width=3.6cm] (out) at (0,4.75)
+      {$\mathbf{Z}$ \ (contextualized)};
+
+  % arrows: skip the dots entirely
+  \draw[flow] (inp) -- (b1);
+  \draw[flow] (b1)  -- (b2);
+  \draw[flow] (bn)  -- (out);
+
+  \draw[decorate, decoration={brace, amplitude=6pt}, oxfordmid, thick]
+    (2.1,3.95) -- (2.1,0.68)
+    node[midway, right=8pt, font=\scriptsize\bfseries,
+         oxfordmid, align=left] {$N$\\ identical\\ blocks};
+
+\end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 4 — Inside one encoder block (overview only)
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}[shrink=5]{Inside One Encoder Block}
+ 
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \small
+    Every encoder block has \textbf{two sublayers}, applied in order:
+    
+    \begin{enumerate}
+      \item \textbf{\color{oxfordblue}Multi-Head Self-Attention}\\[2pt]
+            \footnotesize Every token attends to every other token and
+            collects relevant information from them.
+ 
+     % \vspace{4pt}
+      \item \textbf{\color{accent}Position-wise Feed-Forward Network (FFN)}\\[2pt]
+            \footnotesize A two-layer MLP applied independently and
+            identically to each token position.
+    \end{enumerate}
+ 
+    %\vspace{6pt}
+    Each sublayer is followed by:
+    \begin{itemize}
+      \item \textbf{Residual (skip) connection}\\
+            \footnotesize $\text{output} = \mathrm{Sublayer}(x) + x$
+      \vspace{2pt}
+      \item \textbf{Layer Normalization}\\
+            \footnotesize Stabilises and speeds up training
+    \end{itemize}
+ 
+    \vspace{5pt}
+    \begin{block}{Formula for each sublayer}
+      \small
+      $\mathbf{H} = \mathrm{LayerNorm}\!\bigl(x +
+        \mathrm{Sublayer}(x)\bigr)$
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.85,
+        sub/.style={rectangle,rounded corners=4pt,minimum width=4.0cm,
+          minimum height=0.68cm,font=\small\bfseries,align=center},
+        an/.style={rectangle,rounded corners=3pt,minimum width=4.0cm,
+          minimum height=0.52cm,font=\scriptsize\bfseries,align=center},
+        skip/.style={-{Stealth[length=2mm]},accent!80,thick,dashed}]
+ 
+      % outer dashed block border
+      \draw[rounded corners=7pt,draw=oxfordblue,thick,fill=oxfordblue!4,dashed]
+        (-2.35,-0.48) rectangle (2.35,4.65);
+      \node[font=\scriptsize\bfseries,oxfordblue] at (1.9,4.48) {Block};
+ 
+      \node[tI,minimum width=4.0cm,font=\scriptsize\bfseries]
+        (in) at (0,-0.12) {$x$ \ (input)};
+ 
+      \node[sub,draw=oxfordblue,fill=oxfordlight]
+        (mhsa) at (0,0.95) {Multi-Head Self-Attention};
+ 
+      \node[an,draw=oxfordmid,fill=oxfordmid!15]
+        (an1) at (0,1.95) {Add \& LayerNorm};
+ 
+      \node[sub,draw=accent,fill=accent!12]
+        (ffn) at (0,2.95) {Feed-Forward Network};
+ 
+      \node[an,draw=oxfordmid,fill=oxfordmid!15]
+        (an2) at (0,3.95) {Add \& LayerNorm};
+ 
+      \node[tL,minimum width=4.0cm,font=\scriptsize\bfseries]
+        (out) at (0,4.95) {Output to next block};
+ 
+      \draw[flow](in)--(mhsa);\draw[flow](mhsa)--(an1);
+      \draw[flow](an1)--(ffn);\draw[flow](ffn)--(an2);
+      \draw[flow](an2)--(out);
+ 
+      \draw[skip](in.east)  to[out=0,in=0,looseness=1.9](an1.east);
+      \draw[skip](an1.east) to[out=0,in=0,looseness=1.9](an2.east);
+      \node[font=\tiny\bfseries,accent] at (2.9,0.9)  {$+x$};
+      \node[font=\tiny\bfseries,accent] at (2.9,2.9)  {$+x$};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 1 — Title
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}
+\begin{center}
+{\colorbox{oxfordblue}{\parbox{0.96\textwidth}{\centering\vspace{8pt}%
+{\Large\bfseries\color{white}Sublayer 1 - Multi-Head Self-Attention (MHSA) }\\[4pt]
+{\normalsize\color{oxfordlight} The Core of the Transformer}\\[4pt]
+%
+\vspace{8pt}}}}
+\end{center}
+\vspace{6pt}
+\begin{center}
+\begin{tikzpicture}
+  % token row
+  \foreach \w/\s/\i in {The/tI/0, animal/tL/1, didn't/tM/2, cross/tD/3}{
+    \node[\s, minimum width=1.3cm] (t\i) at (\i*1.55,0) {\w};
+  }
+  % attention arcs from "animal"
+  \foreach \t in {0,2,3}{
+    \draw[oxfordmid, thin, ->, bend left=30]
+      (t1.north) to (t\t.north);
+  }
+  \node[font=\bfseries, oxfordmid] at (2.32, 0.85)
+    {attends to all others};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+%---------------
+
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 2 — What is Self-Attention?
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{What is Self-Attention?}
+ 
+\begin{defbox}{Self-Attention}
+  \small A mechanism allowing each token to \textbf{interact with every other token}
+  (including itself) to compute a \textbf{context-aware representation}.
+\end{defbox}
+ 
+%\vspace{1pt}
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \small
+    Consider the sentence:\\[4pt]
+    \begin{center}
+    \textit{``The animal didn't cross the street}\\
+    \textit{because \textbf{it} was too tired.''}
+    \end{center}
+    \vspace{4pt}
+    To understand what \textbf{``it''} refers to, a model must look
+    back at \textbf{``animal''}. Self-attention is the mechanism that
+    lets the model do exactly this for \emph{every} token simultaneously.
+ 
+   % \vspace{5pt}
+    Each token asks: \textit{``Which other tokens in this sequence are
+    relevant to me, and how much?''}
+ 
+   % \vspace{3pt}
+   
+  \end{column}
+ 
+  \begin{column}{0.44\textwidth}
+    \centering\vspace{2pt}
+    \begin{tikzpicture}[scale=0.68,
+        tok/.style={rectangle,rounded corners=3pt,draw=oxfordblue,
+          fill=oxfordlight,minimum width=1.2cm,minimum height=0.55cm,
+          font=\scriptsize\bfseries,align=center}]
+      % tokens
+      \node[tI,minimum width=1.9cm] (t1) at (0,3.8)   {The};
+      \node[tL,minimum width=1.9cm] (t2) at (0,3.0)   {animal};
+      \node[tM,minimum width=1.9cm] (t3) at (0,2.2)   {didn't};
+      \node[tD,minimum width=1.9cm] (t4) at (0,1.4)   {cross};
+      \node[tI,minimum width=1.9cm] (t5) at (0,0.6)   {it};
+      \node[tL,minimum width=1.9cm] (t6) at (0,-0.2)  {tired};
+ 
+      % strong attention: "it" → "animal"
+      \draw[accent, very thick, ->]
+        (t5.east) to[out=0,in=0,looseness=1.4] (t2.east);
+      \node[font=\tiny\bfseries,accent] at (3.5,2)
+        {\textbf{high attention}};
+ 
+      % weak arcs
+      \foreach \f/\t in {5/1, 5/3, 5/4}{
+        \draw[oxfordmid!50, thin, ->]
+          (t\f.west) to[out=180,in=180,looseness=1.2] (t\t.west);
+      }
+      \node[font=\tiny,oxfordmid] at (-1.7,1.6) {\textbf{low}};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+ \begin{block}{Key Idea}
+      \footnotesize Each token's output = \textbf{weighted blend}
+      of all other tokens, weighted by relevance.
+    \end{block}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 3 — Input Matrix
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Input Setup: The Token Matrix $X$}
+ 
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \small
+    Let the input sequence have $T$ tokens with embedding size
+    $d_{\mathrm{model}}$.
+ 
+    \vspace{5pt}
+    The input matrix stacks all token embeddings row-wise:
+    \[
+      X = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_T \end{bmatrix}
+      \in \mathbb{R}^{T \times d_{\mathrm{model}}}
+    \]
+    where each $x_i \in \mathbb{R}^{d_{\mathrm{model}}}$ is the
+    embedding of the $i^{\text{th}}$ token.
+ 
+    \vspace{6pt}
+    For each token embedding, \textbf{three separate vectors} are
+    computed by applying three different \textbf{linear transformations}
+    parameterized by weight matrices $W_Q,\,W_K,\,W_V$, which are
+    \textbf{learned during training} via backpropagation.
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering\vspace{4pt}
+    \begin{tikzpicture}[scale=0.82,
+        row/.style={rectangle, draw=oxfordblue, fill=oxfordlight,
+          minimum width=4.0cm, minimum height=0.52cm,
+          font=\scriptsize\bfseries, align=center}]
+ 
+      \node[tI,minimum width=4.0cm] (r1) at (0,3.2) {$x_1$ \quad token 1};
+      \node[tL,minimum width=4.0cm] (r2) at (0,2.6) {$x_2$ \quad token 2};
+      \node[tM,minimum width=4.0cm] (r3) at (0,2.0) {$x_3$ \quad token 3};
+      \node[font=\small\bfseries,oxfordblue] at (0,1.55) {$\vdots$};
+      \node[tD,minimum width=4.0cm] (rn) at (0,1.1) {$x_T$ \quad token $T$};
+ 
+      % brace
+      \draw[decorate,decoration={brace,amplitude=5pt},oxfordmid,thick]
+        (2.25,3.47)--(2.25,0.83)
+        node[midway,right=7pt,font=\scriptsize\bfseries,
+             oxfordmid,align=left]{$T$ rows\\$d_{\mathrm{model}}$ cols};
+ 
+      \node[font=\scriptsize\bfseries,oxfordblue] at (1.5,0.35)
+        {$X \in \mathbb{R}^{T\times d_{\mathrm{model}}}$};
+ 
+      % three output labels
+      \draw[flow] (0,0.83)--(0,0.0);
+      \node[font=\scriptsize,accent] at (0,-0.3)
+        {projects to $Q$, $K$, $V$};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 4 — Computing Q, K, V
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Computing Query, Key and Value Matrices}
+ 
+\small
+For each token $x_i \in \mathbb{R}^{1\times d_{\mathrm{model}}}$,
+three vectors are computed:
+\[
+  \boxed{q_i = x_i W_Q, \qquad k_i = x_i W_K, \qquad v_i = x_i W_V}
+\]
+where $W_Q, W_K, W_V \in \mathbb{R}^{d_{\mathrm{model}}\times d_k}$,
+so $q_i, k_i, v_i \in \mathbb{R}^{d_k}$.
+ 
+\vspace{4pt}
+\textbf{In matrix form} (stacking all tokens):
+\[
+  \boxed{Q = XW_Q, \quad K = XW_K, \quad V = XW_V}
+  \qquad Q, K, V \in \mathbb{R}^{T\times d_k}
+\]
+ 
+\vspace{3pt}
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    Each row of $Q$, $K$, $V$ is the query/key/value vector of
+    one token. The \emph{same} weight matrices are applied across
+    all tokens.
+ 
+    \vspace{5pt}
+    \begin{block}{What each matrix learns}
+      \footnotesize
+      \begin{itemize}
+        \item $W_Q$: learns \textbf{what to ask} -
+              ``what features should I look for?''
+        \item $W_K$: learns \textbf{what to expose} -
+              ``what features should others find in me?''
+        \item $W_V$: learns \textbf{what to pass on} -
+              ``what information is worth sending forward?''
+      \end{itemize}
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.82,
+        wmat/.style={rectangle,rounded corners=3pt,
+          minimum width=1.4cm,minimum height=0.56cm,
+          font=\scriptsize\bfseries,align=center},
+        out/.style={rectangle,rounded corners=3pt,
+          minimum width=1.4cm,minimum height=0.56cm,
+          font=\scriptsize\bfseries,align=center}]
+ 
+      \node[tI,minimum width=3.8cm] (X) at (0,3.5)
+        {$X \in \mathbb{R}^{T\times d_{\mathrm{model}}}$};
+ 
+      % weight nodes
+      \node[wmat,draw=oxfordblue,fill=oxfordlight]
+        (wq) at (-1.6,2.3) {$W_Q$};
+      \node[wmat,draw=oxfordmid,fill=oxfordmid!15]
+        (wk) at ( 0.0,2.3) {$W_K$};
+      \node[wmat,draw=accent,fill=accent!12]
+        (wv) at ( 1.6,2.3) {$W_V$};
+ 
+      \draw[flow](X.south)--(-1.6,2.8);
+      \draw[flow](X.south)--( 0.0,2.8);
+      \draw[flow](X.south)--( 1.6,2.8);
+      \draw[flow](wq)--(wq|-0,1.5) node[below,font=\tiny\bfseries,
+        oxfordblue]{$Q$};
+      \draw[flow](wk)--(wk|-0,1.5) node[below,font=\tiny\bfseries,
+        oxfordmid]{$K$};
+      \draw[flow](wv)--(wv|-0,1.5) node[below,font=\tiny\bfseries,
+        accent]{$V$};
+ 
+      \node[font=\scriptsize,oxfordblue,align=center] at (0,0.75)
+        {Each $\in \mathbb{R}^{T\times d_k}$};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 5 — What are Q, K, V?
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Query, Key and Value — What Do They Mean?}
+ 
+\begin{columns}[T]
+  \begin{column}{0.32\textwidth}
+    \begin{block}{Query $Q$}
+      \small
+      \textbf{``What am I looking for?''}\\[4pt]
+      Represents what a token is \textbf{searching for} in other tokens.\\[4pt]
+      When token $t$ computes its new representation, it uses its query
+      vector to \textbf{probe every other token}.\\[4pt]
+      \textit{``This is the kind of information I need from the
+      rest of the sentence.''}
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.32\textwidth}
+    \begin{block}{Key $K$}
+      \small
+      \textbf{``What do I contain?''}\\[4pt]
+      Represents what a token \textbf{advertises} about its content.\\[4pt]
+      When another token's query is compared to this key (via dot product),
+      a \textbf{large score} means:
+      \textit{``Yes, I'm relevant to what you're looking for.''}\\[4pt]
+      The key \textbf{decides if} a token contributes.
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.32\textwidth}
+    \begin{block}{Value $V$}
+      \small
+      \textbf{``What do I give?''}\\[4pt]
+      Contains the \textbf{actual information} passed to other tokens
+      if they attend to it.\\[4pt]
+      Once attention weights are computed (from queries matching keys),
+      values are \textbf{blended into the output}.\\[4pt]
+      The value decides \textbf{what} a token contributes.
+    \end{block}
+  \end{column}
+\end{columns}
+ 
+\vspace{5pt}
+\begin{remarkbox}
+  \small
+  \textbf{Key vs Value:} The \textbf{Key} determines
+  \emph{whether} a token is selected (how relevant it is).
+  The \textbf{Value} determines \emph{what} is taken from it once selected.
+  Both come from the same token but serve different roles.
+\end{remarkbox}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 6 — Library Analogy
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Intuition: The Library Analogy}
+ 
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \footnotesize
+    Imagine you walk into a \textbf{library} looking for books
+    on a specific topic:
+ 
+    \vspace{4pt}
+    \begin{itemize}
+      \item Your \textbf{search request} is the \textbf{\color{oxfordblue}Query}
+            - what you are looking for right now.
+      \vspace{1pt}
+      \item Each book has a \textbf{label on its spine}
+            (title, topic tags) - that is the \textbf{\color{oxfordmid}Key}.
+            It advertises what the book contains.
+      \vspace{1pt}
+      \item The \textbf{actual contents} of each book -
+            that is the \textbf{\color{accent}Value}.
+            It is what you take away if you decide to read it.
+    \end{itemize}
+ 
+    \vspace{6pt}
+    To find what you want, you \textbf{compare your query to every
+    book's key}, score how well each matches, then
+    \textbf{read from the books proportionally} to how well they matched.
+ 
+    \vspace{2pt}
+    
+  \end{column}
+ 
+  \begin{column}{0.48\textwidth}
+    \centering\vspace{0pt}
+    \begin{column}{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[
+        card/.style={rectangle, rounded corners=4pt,
+                     minimum width=3.6cm, minimum height=0.62cm,
+                     font=\small\bfseries, align=center},
+        lbl/.style={font=\scriptsize, align=center}]
+
+      % ── Query ─────────────────────────────────────────
+      \node[card, draw=oxfordblue, fill=oxfordlight]
+        (Q) at (0, 4.0) {Query $Q$};
+      \node[lbl, oxfordblue] at (0, 3.55)
+        {\textit{``What I am looking for''}};
+
+      % compare arrow
+      \draw[<->, oxfordmid, thick] (0,3.22)--(0,2.88)
+        node[midway, right=3pt, font=\tiny\bfseries, oxfordmid]{compare};
+
+      % ── Key ───────────────────────────────────────────
+      \node[card, draw=oxfordmid, fill=oxfordmid!15]
+        (K) at (0, 2.55) {Key $K$};
+      \node[lbl, oxfordmid] at (0, 2.10)
+        {\textit{``What I advertise''}};
+
+      % score
+      \node[rectangle, rounded corners=3pt,
+            draw=accent, fill=accent!10,
+            font=\scriptsize\bfseries, minimum width=3.6cm,
+            minimum height=0.52cm]
+        (sc) at (0, 1.68) {Attention Score $=$ Q $\cdot$ K};
+      \draw[flow, accent] (0,1.88)--(sc);
+
+      % ── Value ─────────────────────────────────────────
+      \node[card, draw=accent, fill=accent!12]
+        (V) at (0, 1.05) {Value $V$};
+      \node[lbl, accent] at (0, 0.85)
+        {\textit{``What I actually give''}};
+
+      \draw[flow] (sc)--(V);
+
+      % ── Output ────────────────────────────────────────
+      \node[tL, minimum width=3.6cm, minimum height=0.58cm]
+        (out) at (0, 0.05)
+        {Weighted blend $=$ new representation};
+      \draw[flow] (V)--(out);
+
+    \end{tikzpicture}
+  \end{column}
+  \end{column}
+\end{columns}
+\begin{idea}
+      \small Self-attention does this for \textbf{every token simultaneously}:
+      each is both a searcher and a book with its own key and value.
+    \end{idea}
+\end{frame}
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 1  Four-step overview
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Self-Attention: The Four Steps}
+\vspace{4pt}
+ 
+% ── pipeline strip ────────────────────────────────────────────────────────────
+\begin{center}
+\begin{tikzpicture}[node distance=0.55cm]
+  \node[rectangle,rounded corners=4pt,draw=oxfordblue,fill=cQ,
+        minimum width=2.3cm,minimum height=0.7cm,
+        font=\small\bfseries,align=center] (s1)
+    {Step 1\\[1pt]\scriptsize Scores $S$};
+ 
+  \node[rectangle,rounded corners=4pt,draw=accent,fill=accent!12,
+        minimum width=2.3cm,minimum height=0.7cm,
+        font=\small\bfseries,align=center,right=0.55cm of s1] (s2)
+    {Step 2\\[1pt]\scriptsize Scale $\div\!\sqrt{d_k}$};
+ 
+  \node[rectangle,rounded corners=4pt,draw=oxfordblue,fill=cK,
+        minimum width=2.3cm,minimum height=0.7cm,
+        font=\small\bfseries,align=center,right=0.55cm of s2] (s3)
+    {Step 3\\[1pt]\scriptsize Softmax $\to A$};
+ 
+  \node[rectangle,rounded corners=4pt,draw=oxfordblue,fill=cV,
+        minimum width=2.3cm,minimum height=0.7cm,
+        font=\small\bfseries,align=center,right=0.55cm of s3] (s4)
+    {Step 4\\[1pt]\scriptsize Multiply $\times V$};
+ 
+  \node[rectangle,rounded corners=4pt,draw=oxfordmid,fill=cZ,
+        minimum width=2.0cm,minimum height=0.7cm,
+        font=\small\bfseries,align=center,right=0.55cm of s4] (out)
+    {Output\\[1pt]\scriptsize $Z$};
+ 
+  \draw[flow](s1)--(s2); \draw[flow](s2)--(s3);
+  \draw[flow](s3)--(s4); \draw[flow](s4)--(out);
+ 
+  % formula annotations below
+  \node[font=\scriptsize,oxfordblue,below=4pt of s1]{$S=QK^\top$};
+  \node[font=\scriptsize,accent,   below=4pt of s2]{$S'=\frac{QK^\top}{\sqrt{d_k}}$};
+  \node[font=\scriptsize,oxfordblue,below=4pt of s3]{row-wise};
+  \node[font=\scriptsize,oxfordblue,below=4pt of s4]{$Z=AV$};
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{6pt}
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Full Self-Attention Formula}
+      \[
+        Z = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V
+        \;\in\mathbb{R}^{T\times d_k}
+      \]
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{remarkbox}
+      \footnotesize
+      \textbf{Shape check:}\\
+      $Q,K\!\in\!\mathbb{R}^{T\times d_k}$,
+      $QK^\top\!\in\!\mathbb{R}^{T\times T}$,
+      $A\!\in\!\mathbb{R}^{T\times T}$,
+      $V,Z\!\in\!\mathbb{R}^{T\times d_k}$
+    \end{remarkbox}
+  \end{column}
+\end{columns}
+\end{frame}
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 2  Step 1 — Attention Scores
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}[shrink=10]{Step 1 — Compute Similarity (Attention) Scores}
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \begin{defbox}{Similarity / Attention Score}
+      \small A numerical measure of how relevant one token is to
+      another - the \textbf{dot product} of one token's query with
+      another token's key.
+    \end{defbox}
+    %\vspace{5pt}
+    \small
+    For token $i$ attending to token $j$:
+    \[ s_{ij}=q_i\cdot k_j=q_ik_j^{\top} \]
+ 
+    \textbf{Matrix form (all tokens at once):}
+    \[ S=QK^{\top}\;\in\;\mathbb{R}^{T\times T} \]
+ 
+    Entry $S[i,j]$: how much token $i$ wants to attend to token $j$.
+ 
+    %\vspace{4pt}
+    Every token asks every other:\\
+    \textit{``Do you match what I'm looking for?''}
+ 
+    %\vspace{3pt}
+    \begin{block}{Reading $S$}
+      \footnotesize
+      \textbf{Row} $i$: token $i$'s scores for all others.\quad\textbf{Col} $j$: all tokens' scores for $j$.
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering\vspace{6pt}
+    % ── clean matrix-multiply diagram ─────────────────────────────────────
+   \begin{tikzpicture}[font=\small]
+
+  % ── Q  (tall, narrow) ───────────────────────────────────────────────────────
+  \node[rectangle, draw=oxfordblue,
+        fill={rgb,255:red,255;green,220;blue,170},
+        rounded corners=3pt,
+        minimum width=1.2cm, minimum height=3.0cm,
+        align=center, font=\small\bfseries]
+    (Q) at (0,0)
+    {$Q$ \\ \scriptsize $T\!\times\!d_k$};
+
+  % ── K^T (short, wide) — placed ABOVE S, not beside it ──────────────────────
+  \node[rectangle, draw=oxfordblue,
+        fill={rgb,255:red,190;green,205;blue,255},
+        rounded corners=3pt,
+        minimum width=3.0cm, minimum height=1.1cm,
+        align=center, font=\small\bfseries]
+    (KT) at (3.2, 2.3)          % same x-centre as S, but y well above S.north
+    {$K^{\top}$ \quad \scriptsize $d_k\!\times\!T$};
+
+  % ── S  (square) ─────────────────────────────────────────────────────────────
+  \node[rectangle, draw=oxfordmid,
+        fill={rgb,255:red,180;green,240;blue,240},
+        rounded corners=3pt,
+        minimum width=3.0cm, minimum height=3.0cm,
+        align=center, font=\small\bfseries]
+    (S) at (3.2, 0)
+    {$S$ \\ \scriptsize $T\!\times\!T$};
+
+  % ── × and = labels ──────────────────────────────────────────────────────────
+  \node[font=\large\bfseries, oxfordblue] at (1.57, 0)   {$ $};
+  \node[font=\large\bfseries, oxfordblue] at (5.05, 0)   {$=$};
+
+  % ── arrows ──────────────────────────────────────────────────────────────────
+  \draw[flow] (Q.east)   -- (S.west);    % Q  → S  (horizontal)
+  \draw[flow] (KT.south) -- (S.north);   % KT → S  (vertical, no overlap)
+
+  % ── entry annotation ────────────────────────────────────────────────────────
+  \node[font=\scriptsize\bfseries, accent, align=left]
+    (lbl) at (6, 0.6)
+    {$s_{ij} = q_i \cdot k_j$ \\ score of $i \!\to\! j$};
+  \draw[aflow] (lbl.west) -- (4.3, 0.3);
+
+\end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+%-----------------
+\begin{frame}[shrink=15]{Step 2 — Scaling the Scores}
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \small
+    Next, we scale the scores by $\sqrt{d_k}$. Without scaling, the
+    numbers become too big, and softmax cannot handle large numbers
+    well.
+
+    \vspace{4pt}
+    The score is a dot product between query and key:
+    \[
+      q_i \cdot k_j = q_{i1}k_{j1} + q_{i2}k_{j2} + \hdots + q_{i d_k}k_{j d_k}
+    \]
+    We are adding $d_k$ terms together - if $d_k$ increases, scores
+    get very large.
+
+    \vspace{4pt}
+    \begin{defbox}{Softmax Saturation}
+      \footnotesize If scores are too large, softmax pushes one
+      value close to $1$ and all others close to $0$. The model
+      focuses too strongly on one token, gradients vanish, and
+      training becomes unstable.
+    \end{defbox}
+
+    \vspace{4pt}
+    \textbf{Fix:} divide every score by $\sqrt{d_k}$.
+    \[
+      \boxed{\;\footnotesize\text{Scaled Scores}=\dfrac{QK^{\top}}{\sqrt{d_k}}\;}
+    \]
+  \end{column}
+
+  \begin{column}{0.44\textwidth}
+    \centering\vspace{6pt}
+    \begin{tikzpicture}[font=\small, scale=0.82, every node/.style={scale=0.82}]
+      % S matrix
+      \node[rectangle, draw=oxfordmid,
+            fill={rgb,255:red,180;green,240;blue,240},
+            rounded corners=3pt,
+            minimum width=2.1cm, minimum height=2.1cm,
+            align=center, font=\small\bfseries]
+        (S) at (0,0)
+        {$S$ \\ \scriptsize $T\!\times\!T$ \\ \scriptsize raw scores};
+
+      \node[font=\Large\bfseries, oxfordblue] at (1.4,0) {$\div$};
+
+      \node[circle, draw=accent, fill=accent!12,
+            minimum size=1.1cm, font=\bfseries, accent]
+        (sq) at (2.5,0) {$\sqrt{d_k}$};
+
+      \node[font=\Large\bfseries, oxfordblue] at (3.6,0) {$=$};
+
+      \node[rectangle, draw=oxfordblue,
+            fill=oxfordlight,
+            rounded corners=3pt,
+            minimum width=2.1cm, minimum height=2.1cm,
+            align=center, font=\small\bfseries]
+        (Sp) at (4.9,0)
+        {$S'$ \\ \scriptsize $T\!\times\!T$ \\ \scriptsize scaled scores};
+
+      \node[font=\scriptsize\bfseries, accent, align=center]
+        (lbl) at (2.5,-1.6)
+        {elementwise \\ division};
+      \draw[aflow] (lbl.north) -- (sq.south);
+    \end{tikzpicture}
+
+    \vspace{10pt}
+    \begin{tcolorbox}[colback=oxfordlight,colframe=oxfordblue,boxrule=0.5pt,
+                       arc=2pt,left=4pt,right=4pt,top=4pt,bottom=4pt]
+      \footnotesize
+      Scaling keeps attention scores from growing too large as vector
+      dimension increases, so softmax keeps learning properly.
+      \\[3pt]
+      Scores are scaled by $\sqrt{d_k}$ to avoid softmax saturation
+      and ensure stable learning.
+    \end{tcolorbox}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 4  Step 3 — Softmax → Attention Weights
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}[shrink=10]{Step 3 — Softmax Row-wise $\Rightarrow$ Attention Weights}
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \small
+    Softmax applied \textbf{independently to each row} of $S'$:
+    \[
+      a_{ij}
+      =\frac{\exp\!\left(\dfrac{q_ik_j^{\top}}{\sqrt{d_k}}\right)}
+            {\displaystyle\sum_{m=1}^{n}
+             \exp\!\left(\dfrac{q_ik_m^{\top}}{\sqrt{d_k}}\right)}
+    \]
+ 
+    After softmax every row sums to 1:
+    \[a_{ij}\geq 0\quad\text{and}\quad\textstyle\sum_j a_{ij}=1\]
+ 
+    
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering\vspace{4pt}
+    \begin{tikzpicture}[font=\scriptsize]
+      % S' matrix
+      \node[font=\small\bfseries,oxfordmid] at (-0.8,3.7) {$S'$\ (raw scores)};
+      \node[rectangle,draw=oxfordmid,fill=oxfordmid!12,rounded corners=3pt,
+            minimum width=2.8cm,minimum height=2.4cm,align=center]
+        (Sp) at (-0.8,2.2) {};
+      % grid values
+      \foreach \ri/\ra/\rb/\rc in {0/0.8/-1.2/0.5,1/-0.3/2.1/-0.9,2/1.5/0.2/-0.4}{
+        \node[oxfordmid] at (-1.65,{2.8-\ri*0.8}) {\ra};
+        \node[oxfordmid] at (-0.80,{2.8-\ri*0.8}) {\rb};
+        \node[oxfordmid] at ( 0.05,{2.8-\ri*0.8}) {\rc};
+      }
+      \node[font=\scriptsize,blue] at (-0.9,0.85) {$T\times T$, range $(-\infty,+\infty)$};
+ 
+      % arrow + label
+      \draw[flow,very thick] (0.65,2.2)--(1.55,2.2)
+        node[midway,above,font=\tiny\bfseries,oxfordblue]{softmax};
+ 
+      % A matrix
+      \node[font=\small\bfseries,oxfordblue] at (3.2,3.7) {$A$\ (weights)};
+      \node[rectangle,draw=oxfordblue,fill=oxfordlight,rounded corners=3pt,
+            minimum width=2.8cm,minimum height=2.4cm,align=center]
+        (A) at (3.2,2.2) {};
+      \foreach \ri/\ra/\rb/\rc in {0/0.47/0.08/0.45,1/0.09/0.82/0.09,2/0.67/0.24/0.09}{
+        \node[oxfordblue] at (2.35,{2.8-\ri*0.8}) {\ra};
+        \node[oxfordblue] at (3.20,{2.8-\ri*0.8}) {\rb};
+        \node[oxfordblue] at (4.05,{2.8-\ri*0.8}) {\rc};
+      }
+      \node[font=\scriptsize,blue] at (3.2,0.85) {$T\times T$, each row sums to 1};
+ 
+      % row-sum arrows
+      \foreach \ri in {0,1,2}{
+        \draw[->,accent,thin]
+          (4.65,{2.8-\ri*0.8})--(5.05,{2.8-\ri*0.8})
+          node[right,font=\tiny\bfseries,accent]{$=1$};
+      }
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\begin{defbox}{Attention Weights}
+      %\footnotesize
+      $A[i,:]$ is a \textbf{probability distribution} over all $n$
+      tokens from the perspective of token $i$.\\[3pt]
+      Large $a_{ij}$: token $j$ is \textbf{highly relevant} to $i$.\\
+      Small $a_{ij}$: token $j$ is mostly \textbf{ignored}.
+    \end{defbox}
+ 
+    \vspace{3pt}
+    \begin{block}{Why softmax?}
+      %\footnotesize
+      Scores after scaling are still in $(-\infty,+\infty)$.
+      Softmax $\to$ non-negative weights summing to 1
+      $=$ \textbf{probability distribution}.
+    \end{block}
+\end{frame}
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 5  Step 4 — Multiply by V
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Step 4 — Weighted Sum of Values $\Rightarrow$ Output $Z$}
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \small
+    Each output token = \textbf{weighted sum of all value vectors}:
+    \[z_i=\sum_{j=1}^{T}a_{ij}\,v_j\]
+ 
+    \textbf{Matrix form:}
+    \[\boxed{Z=AV\;\in\;\mathbb{R}^{T\times d_k}}\]
+ 
+    \textbf{Full self-attention formula:}
+    \[Z=\mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V\]
+ 
+    \vspace{4pt}
+    \begin{alertblock}{Intuition — ``it'' in a sentence}
+      \footnotesize
+      Token ``it'' attends: $78\%$ to ``animal'',
+      $19\%$ to ``cross'', $3\%$ to others.\\[3pt]
+      $z_{\textit{it}}
+        = 0.78\,v_{\!\textit{animal}}
+        + 0.19\,v_{\!\textit{cross}}
+        + 0.03\,(\cdots)$\\[3pt]
+      Output encodes mostly \textbf{animal} meaning.
+    \end{alertblock}
+  \end{column}
+ 
+  \begin{column}{0.5\textwidth}
+    \centering\vspace{6pt}
+    \begin{tikzpicture}[font=\small]
+      % A matrix
+      \node[rectangle,draw=oxfordblue,fill=oxfordlight,rounded corners=3pt,
+            minimum width=2.2cm,minimum height=2.8cm,font=\small\bfseries,
+            align=center] (A) at (0,0)
+        {$A$\\[4pt]\scriptsize$T\!\times\!T$};
+ 
+      % × sign
+      \node[font=\large\bfseries,oxfordblue] at (1.3,0) {$\times$};
+ 
+      % V matrix
+      \node[rectangle,draw=accent,fill=cV,rounded corners=3pt,
+            minimum width=1.4cm,minimum height=2.8cm,font=\small\bfseries,
+            align=center] (V) at (2.3,0)
+        {$V$\\[4pt]\scriptsize$T\!\times\!d_k$};
+ 
+      % = sign
+      \node[font=\large\bfseries,oxfordblue] at (3.35,0) {$=$};
+ 
+      % Z matrix
+      \node[rectangle,draw=oxfordmid,fill=cZ,rounded corners=3pt,
+            minimum width=1.4cm,minimum height=2.8cm,font=\small\bfseries,
+            align=center] (Z) at (4.35,0)
+        {$Z$\\[4pt]\scriptsize$T\!\times\!d_k$};
+ 
+      % highlight row "it"
+      \node[rectangle,draw=accent,very thick,
+            minimum width=2.2cm,minimum height=0.38cm]
+        at (0,0.18) {};
+      \node[font=\tiny \bfseries,accent] at (-1.6,0.18) {``it'' row};
+ 
+      \node[rectangle,draw=accent,very thick,
+            minimum width=1.4cm,minimum height=0.38cm]
+        at (4.35,0.18) {};
+ 
+      % labels
+      \node[font=\scriptsize,oxfordblue,below=6pt of A]
+        {attention weights};
+      \node[font=\scriptsize,accent,below=6pt of V]
+        {value vectors};
+      \node[font=\scriptsize,oxfordmid,below=6pt of Z]
+        {context-aware output};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 6  Worked Example — "I love AI"
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Worked Example — Attention Weight Matrix for ``I love AI''}
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \small
+    Sentence: \textbf{``I love AI''} ($T=3$ tokens).\\[4pt]
+    After $A=\mathrm{softmax}\!\left(\tfrac{QK^\top}{\sqrt{d_k}}\right)$:
+ 
+    \vspace{6pt}
+    \renewcommand{\arraystretch}{1.85}
+    \begin{tabular}{c|
+        >{\centering\arraybackslash}m{1.3cm}
+        >{\centering\arraybackslash}m{1.3cm}
+        >{\centering\arraybackslash}m{1.3cm}}
+      \toprule
+      & \textbf{I} & \textbf{love} & \textbf{AI}\\
+      \midrule
+      \textbf{I}
+        & \cellcolor{oxfordblue!16}\small$0.16$
+        & \cellcolor{oxfordblue!67}\small\bfseries$\textcolor{yellow}{0.67}$
+        & \cellcolor{oxfordblue!16}\small$0.16$\\
+      \textbf{love}
+        & \cellcolor{oxfordblue!6}\small$0.06$
+        & \cellcolor{oxfordblue!2}\small$0.00$
+        & \cellcolor{oxfordblue!94}\small\bfseries$\textcolor{yellow}{0.94}$\\
+      \textbf{AI}
+        & \cellcolor{oxfordblue!3}\small$0.01$
+        & \cellcolor{oxfordblue!98}\small\bfseries$\textcolor{yellow}{0.98}$
+        & \cellcolor{oxfordblue!2}\small$0.00$\\
+      \bottomrule
+    \end{tabular}
+ 
+    \vspace{5pt}
+    \begin{remarkbox}
+      \footnotesize
+      Each row sums to $1$. Darker cell = stronger attention.
+      Row $i$, col $j$: how much token $i$ attends to token $j$.
+    \end{remarkbox}
+  \end{column}
+ 
+  \begin{column}{0.50\textwidth}
+    \small\textbf{Reading the matrix:}
+    \vspace{4pt}
+ 
+    \begin{block}{Row 1 - ``I'' attends mostly to ``love''}
+      \footnotesize
+      $a_{1,\text{love}}=0.67$\quad(highest in row 1)\\[2pt]
+      $z_I = 0.16\,v_I + 0.67\,v_{\text{love}} + 0.16\,v_{\text{AI}}$\\
+      ``I'' picks up mostly what ``love'' means.
+    \end{block}
+ 
+    \vspace{4pt}
+    \begin{block}{Row 2 - ``love'' attends mostly to ``AI''}
+      \footnotesize
+      $a_{2,\text{AI}}=0.94$\quad(dominant)\\[2pt]
+      $z_{\text{love}}\approx 0.94\,v_{\text{AI}}$\\
+      ``love'' absorbs almost entirely the meaning of ``AI''.
+    \end{block}
+ 
+    \vspace{4pt}
+    \begin{block}{Row 3 - ``AI'' attends mostly to ``love''}
+      \footnotesize
+      $a_{3,\text{love}}=0.98$\quad(dominant)\\[2pt]
+      $z_{\text{AI}}\approx 0.98\,v_{\text{love}}$\\
+      ``AI'' absorbs mostly the meaning of ``love''.
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%──────────────────────────────────────────────────────────────────────────────
+% SLIDE 7  Complete Summary
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Self-Attention - Complete Summary}
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \small
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{clll}
+      \toprule
+      \textbf{Step} & \textbf{Op.} & \textbf{Formula} & \textbf{Shape}\\
+      \midrule
+      1 & Scores  & $S=QK^{\top}$          & $T\!\times\!T$\\
+      2 & Scale   & $S'=S/\sqrt{d_k}$      & $T\!\times\!T$\\
+      3 & Softmax & $A=\mathrm{softmax}(S')$ & $T\!\times\!T$\\
+      4 & Output  & $Z=AV$                 & $T\!\times\!d_k$\\
+      \bottomrule
+    \end{tabular}
+ 
+   % \vspace{5pt}
+    \begin{block}{One Formula}
+      \[Z=\mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V\]
+    \end{block}
+ 
+    %\vspace{4pt}
+    \begin{remarkbox}
+      \footnotesize
+      For one word $i$:\\
+      \textbf{1.} Its query compares with keys of all words.\\
+      \textbf{2.} Scores $\to$ attention weights via softmax.\\
+      \textbf{3.} Values blended by weights into output $z_i$.
+    \end{remarkbox}
+  \end{column}
+ 
+  \begin{column}{0.50\textwidth}
+    \centering\vspace{2pt}
+    \begin{tikzpicture}[
+        bx/.style={rectangle,rounded corners=3pt,minimum width=5.0cm,
+          minimum height=0.60cm,font=\small\bfseries,align=center},
+        node distance=0.22cm]
+ 
+      \node[bx,draw=oxfordblue,fill=cQ] (X)
+        {$X$ — token embeddings};
+ 
+      \node[bx,draw=oxfordblue,fill=oxfordlight,below=of X] (qkv)
+        {Compute $Q=XW_Q,\;K=XW_K,\;V=XW_V$};
+ 
+      \node[bx,draw=oxfordmid,fill=cK,below=of qkv] (s)
+        {Step 1: Scores $S=QK^{\top}$};
+ 
+      \node[bx,draw=accent,fill=accent!12,below=of s] (sc)
+        {Step 2: Scale $S'=S/\sqrt{d_k}$};
+ 
+      \node[bx,draw=oxfordblue,fill=oxfordlight,below=of sc] (sm)
+        {Step 3: Softmax $A=\mathrm{softmax}(S')$};
+ 
+      \node[bx,draw=oxfordmid,fill=cV,below=of sm] (av)
+        {Step 4: Output $Z=AV$};
+ 
+      \node[bx,draw=oxfordmid,fill=cZ,below=of av] (out)
+        {$Z$ — context-aware output};
+ 
+      \draw[flow](X)--(qkv); \draw[flow](qkv)--(s);
+      \draw[flow](s)--(sc);  \draw[flow](sc)--(sm);
+      \draw[flow](sm)--(av); \draw[flow](av)--(out);
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+%------------
+\begin{frame}{Self Attention}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\linewidth]{figures/SA3.png}
+        \caption{Steps in Self Attention to find Contextual Embedding}
+        \label{fig:placeholder}
+    \end{figure}
+\end{frame}
+ 
+%────────────────────────────────────────────────
+
+%----------------------
+%──────────────────────────────────────────────────────────────────────────────
+% FRAME 1 — Why Multi-Head?
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Multi-Head Self-Attention — Motivation}
+  \begin{defbox}{Idea}
+    \small Multi-head attention runs \textbf{several self-attention
+    mechanisms in parallel} on the same input, then combines their
+    results. Each head learns to focus on a \textbf{different type
+    of relationship} between tokens.
+  \end{defbox}
+
+  \vspace{6pt}
+  \small
+  Instead of one set of $Q,K,V$ matrices, the input embeddings are
+  projected into \textbf{multiple sets} (heads), each with its own
+  $Q,K,V$.
+
+  \vspace{6pt}
+  A single head can only focus on \textbf{one pattern at a time}.
+  Multiple heads let the model capture different perspectives
+  simultaneously, e.g.:
+  \begin{itemize}
+    \small
+    \item syntactic relations (subject--verb)
+    \item semantic similarity
+    \item long-range dependencies
+    \item positional patterns
+  \end{itemize}
+
+  \vspace{4pt}
+  \begin{tcolorbox}[colback=oxfordlight,colframe=oxfordblue,boxrule=0.5pt,
+                     arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt]
+    \footnotesize \textbf{5 steps:} Linear projections
+    $\rightarrow$ similarity scores $\rightarrow$ softmax
+    $\rightarrow$ weighted sum $\rightarrow$ concatenate \&
+    project.
+  \end{tcolorbox}
+\end{frame}
+
+%──────────────────────────────────────────────────────────────────────────────
+% FRAME 2 — Step 1: Linear Projections per Head
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Step 1 — Linear Projections for Each Head}
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \small
+    Let $h$ = number of heads, dimension per head:
+    \[
+      d_k = d_v = \frac{d_{model}}{h}
+    \]
+
+    For each head $i$:
+    \[
+      Q_i = XW_Q^{i}, \quad K_i = XW_K^{i}, \quad V_i = XW_V^{i}
+    \]
+
+    \vspace{4pt}
+    \begin{defbox}{Dimensions}
+      \footnotesize
+      Weight matrices $W_Q^{i}, W_K^{i}, W_V^{i}$: $\;d_{model}
+      \times d_k$ \\
+      Resulting $Q_i, K_i, V_i$: $\;T \times d_k$
+    \end{defbox}
+
+    \vspace{4pt}
+    \footnotesize Each head has its own independent projection -
+    this is what lets different heads learn different relationships.
+  \end{column}
+
+  \begin{column}{0.44\textwidth}
+    \centering\vspace{8pt}
+    \begin{tikzpicture}[font=\small, scale=0.85, every node/.style={scale=0.85}]
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight,
+            rounded corners=3pt, minimum width=1.6cm, minimum height=2.4cm,
+            align=center, font=\bfseries]
+        (X) at (0,0) {$X$\\\scriptsize $T\!\times\!d_{model}$};
+
+      \node[font=\large\bfseries, oxfordblue] at (1.3,0.8) {$\nearrow$};
+      \node[font=\large\bfseries, oxfordblue] at (1.3,0) {$\rightarrow$};
+      \node[font=\large\bfseries, oxfordblue] at (1.3,-0.8) {$\searrow$};
+
+      \node[rectangle, draw=oxfordmid, fill={rgb,255:red,180;green,240;blue,240},
+            rounded corners=3pt, minimum width=1.6cm, minimum height=0.9cm,
+            font=\scriptsize\bfseries]
+        (Q) at (3.0,0.8) {$Q_i=XW_Q^{i}$};
+      \node[rectangle, draw=oxfordmid, fill={rgb,255:red,180;green,240;blue,240},
+            rounded corners=3pt, minimum width=1.6cm, minimum height=0.9cm,
+            font=\scriptsize\bfseries]
+        (K) at (3.0,0) {$K_i=XW_K^{i}$};
+      \node[rectangle, draw=oxfordmid, fill={rgb,255:red,180;green,240;blue,240},
+            rounded corners=3pt, minimum width=1.6cm, minimum height=0.9cm,
+            font=\scriptsize\bfseries]
+        (V) at (3.0,-0.8) {$V_i=XW_V^{i}$};
+
+      \node[font=\scriptsize\bfseries, accent, align=center] at (3.0,-1.9)
+        {repeated for\\$i=1,\dots,h$};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+%──────────────────────────────────────────────────────────────────────────────
+% FRAME 3 — Steps 2 & 3: Similarity Scores + Softmax
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Steps 2 \& 3 — Similarity Scores and Softmax (per head)}
+\begin{columns}[T]
+  \begin{column}{0.5\textwidth}
+    \begin{defbox}{Step 2: Similarity Scores}
+      \small For each head $i$, compute scaled attention scores:
+      \[
+        S_i' = \frac{Q_iK_i^{\top}}{\sqrt{d_k}} \quad (T\times T)
+      \]
+    \end{defbox}
+
+    \vspace{6pt}
+    \begin{defbox}{Step 3: Attention Weights}
+      \small Apply softmax row-wise to get attention weights:
+      \[
+        A_i = \mathrm{softmax}(S_i')
+      \]
+    \end{defbox}
+  \end{column}
+
+  \begin{column}{0.46\textwidth}
+    \centering\vspace{10pt}
+    \begin{tikzpicture}[font=\small, scale=0.85, every node/.style={scale=0.85}]
+      \node[rectangle, draw=oxfordmid, fill={rgb,255:red,180;green,240;blue,240},
+            rounded corners=3pt, minimum width=2cm, minimum height=2cm,
+            align=center, font=\bfseries]
+        (S) at (0,0) {$S_i'$\\\scriptsize $T\!\times\!T$};
+
+      \node[font=\Large\bfseries, oxfordblue] at (1.5,0) {$\rightarrow$};
+      \node[font=\scriptsize\bfseries, oxfordblue] at (1.5,0.45) {softmax};
+
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight,
+            rounded corners=3pt, minimum width=2cm, minimum height=2cm,
+            align=center, font=\bfseries]
+        (A) at (3.0,0) {$A_i$\\\scriptsize $T\!\times\!T$};
+
+      \node[font=\scriptsize, blue, align=center] at (3.0,-1.5)
+        {each row of $A_i$\\sums to $1$};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+%──────────────────────────────────────────────────────────────────────────────
+% FRAME 4 — Step 4: Weighted Sum of Values
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Step 4 — Weighted Sum of Values}
+\begin{columns}[T]
+  \begin{column}{0.5\textwidth}
+    \small
+    For each head $i$, the output is the attention weights applied
+    to the value matrix:
+    \[
+      \boxed{head_i = A_iV_i} \quad (T \times d_k)
+    \]
+
+    \vspace{6pt}
+    \begin{defbox}{Interpretation}
+      \footnotesize Each row of $head_i$ is a weighted combination
+      of value vectors - the weights come from how relevant each
+      token is, according to head $i$.
+    \end{defbox}
+  \end{column}
+
+  \begin{column}{0.44\textwidth}
+    \centering\vspace{10pt}
+    \begin{tikzpicture}[font=\small, scale=0.75, every node/.style={scale=0.75}]
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight,
+            rounded corners=3pt, minimum width=1.8cm, minimum height=1.8cm,
+            align=center, font=\bfseries]
+        (A) at (0,0) {$A_i$\\\scriptsize $T\!\times\!T$};
+
+      \node[font=\Large\bfseries, oxfordblue] at (1.4,0) {$\times$};
+
+      \node[rectangle, draw=oxfordmid, fill={rgb,255:red,180;green,240;blue,240},
+            rounded corners=3pt, minimum width=1.3cm, minimum height=1.8cm,
+            align=center, font=\bfseries]
+        (V) at (2.6,0) {$V_i$\\\scriptsize $T\!\times\!d_k$};
+
+      \node[font=\Large\bfseries, oxfordblue] at (3.9,0) {$=$};
+
+      \node[rectangle, draw=accent, fill=accent!12,
+            rounded corners=3pt, minimum width=1.3cm, minimum height=1.8cm,
+            align=center, font=\bfseries]
+        (H) at (5.1,0) {$head_i$\\\scriptsize $T\!\times\!d_k$};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+%──────────────────────────────────────────────────────────────────────────────
+% FRAME 5 — Step 5: Concatenate Heads + Final Projection
+%──────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Step 5 — Concatenate Heads \& Final Projection}
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \small
+    With $h$ heads, concatenate \textbf{along the feature dimension}
+    (side by side, not stacked):
+    \[
+      O = \mathrm{Concat}(head_1,\dots,head_h) \quad (T\times d_{model})
+    \]
+    Rows stay $T$ (tokens); columns become $hd_k = d_{model}$.
+
+    \vspace{6pt}
+    \begin{defbox}{Final Linear Projection}
+      \small
+      \[
+        \boxed{\mathrm{MHSA}(X)=\mathrm{Concat}(head_1,\dots,head_h)\,W_O}
+      \]
+      \footnotesize $(T\times d_{model})$, with learned
+      $W_O \in \mathbb{R}^{d_{model}\times d_{model}}$.
+    \end{defbox}
+
+    \vspace{4pt}
+    \footnotesize $W_O$ causes \textbf{cross-head mixing}: every
+    output dimension is a learned linear combination of features
+    from \emph{all} heads.
+  \end{column}
+
+  \begin{column}{0.44\textwidth}
+    \centering\vspace{6pt}
+    \begin{tikzpicture}[font=\small, scale=0.55, every node/.style={scale=0.55}]
+      \foreach \i/\c in {1/{rgb,255:red,180;green,240;blue,240},
+                          2/{rgb,255:red,255;green,220;blue,170},
+                          3/{rgb,255:red,210;green,200;blue,255}}{
+        \node[rectangle, draw=oxfordmid, fill=\c,
+              rounded corners=2pt, minimum width=0.9cm, minimum height=1.8cm,
+              align=center, font=\tiny\bfseries]
+          (h\i) at (\i*1.0,0) {$head_\i$};
+      }
+      \node[font=\small] at (4.0,0) {$\cdots$};
+      \node[rectangle, draw=oxfordmid, fill={rgb,255:red,200;green,230;blue,200},
+            rounded corners=2pt, minimum width=0.9cm, minimum height=1.8cm,
+            align=center, font=\tiny\bfseries]
+        (hh) at (5.0,0) {$head_h$};
+
+      \node[font=\Large\bfseries, oxfordblue] at (6.0,0) {$\rightarrow$};
+
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight,
+            rounded corners=3pt, minimum width=2.3cm, minimum height=1.8cm,
+            align=center, font=\bfseries]
+        (O) at (7.6,0) {$O$\\\scriptsize $T\!\times\!d_{model}$};
+
+      \node[font=\scriptsize\bfseries, accent] at (3.0,-1.4) {concatenated};
+    \end{tikzpicture}
+
+    \vspace{6pt}
+    \begin{tikzpicture}[font=\small, scale=0.62, every node/.style={scale=0.62}]
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight,
+            rounded corners=3pt, minimum width=2.0cm, minimum height=1.5cm,
+            align=center, font=\bfseries]
+        (O) at (0,0) {$O$\\\scriptsize $T\!\times\!d_{model}$};
+
+      \node[font=\Large\bfseries, oxfordblue] at (1.5,0) {$\times$};
+
+      \node[rectangle, draw=accent, fill=accent!12,
+            rounded corners=3pt, minimum width=1.2cm, minimum height=1.5cm,
+            align=center, font=\bfseries]
+        (WO) at (2.8,0) {$W_O$};
+
+      \node[font=\Large\bfseries, oxfordblue] at (4.0,0) {$=$};
+
+      \node[rectangle, draw=oxfordmid, fill={rgb,255:red,255;green,235;blue,200},
+            rounded corners=3pt, minimum width=2.4cm, minimum height=1.5cm,
+            align=center, font=\bfseries]
+        (MHSA) at (6.0,0) {MHSA$(X)$\\\scriptsize $T\!\times\!d_{model}$};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+%---------------
+\begin{frame}
+\begin{center}
+{\colorbox{oxfordblue}{\parbox{0.96\textwidth}{\centering\vspace{8pt}%
+{\Large\bfseries\color{white}Sublayer 2 - Positionwise Feed Forward Network (FFN) }\\[4pt]
+{\normalsize\color{oxfordlight} The Core of the Transformer}\\[4pt]
+%
+\vspace{8pt}}}}
+\end{center}
+\end{frame}
+% SLIDE 1  What is the FFN?
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Sublayer 2 - Position-wise Feed-Forward Network (FFN)}
+ 
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \begin{defbox}{Position-wise FFN}
+      \small
+      A two-layer fully-connected network applied to each token's
+      vector \textbf{independently} using the \textbf{same weights}
+      across all positions. It does \textbf{not mix tokens}.
+    \end{defbox}
+ 
+    %\vspace{5pt}
+    \small
+    For a  single token $x\in \mathbb{R}^{1 \times \dmod}$:
+    \[
+      \mathrm{FFN}(x) = \,\sigma(xW_1 + b_1)W_2 + b_2 \in \R^{1 \times d_{model}}
+    \]
+ 
+    \textbf{Weight dimensions:}
+    \begin{itemize}\footnotesize
+      \item $W_1 \in \mathbb{R}^{\dmod \times d_{ff}}$,\quad
+            $b_1 \in \mathbb{R}^{d_{ff}}$ \hfill (expand)
+      \item $\sigma(\cdot)$ = ReLU (or GELU, SwiGLU)
+      \item $W_2 \in \mathbb{R}^{d_{ff} \times \dmod}$,\quad
+            $b_2 \in \mathbb{R}^{\dmod}$ \hfill (contract)
+      \item Typically $d_{ff} = 4\times\dmod$
+    \end{itemize}
+ 
+    %\vspace{4pt}
+    
+  \end{column}
+ 
+  \begin{column}{0.50\textwidth}
+    \centering\vspace{4pt}
+    % ── FFN architecture diagram ─────────────────────────────────────────────
+    \begin{tikzpicture}[node distance=0.55cm]
+ 
+      \node[tI, minimum width=3.8cm, minimum height=0.6cm]
+        (inp) {Input $x \in \mathbb{R}^{\dmod}$};
+ 
+      \node[rectangle, rounded corners=3pt, draw=oxfordblue, fill=oxfordlight,
+            minimum width=3.8cm, minimum height=0.65cm,
+            font=\small\bfseries, align=center,
+            below=0.55cm of inp] (l1)
+        {Linear: $xW_1  + b_1$};
+      \node[font=\tiny, oxfordmid, right=2pt of l1]
+        {$\mathbb{R}^{d_{ff}}$};
+ 
+      \node[rectangle, rounded corners=3pt, draw=accent, fill=accent!12,
+            minimum width=3.8cm, minimum height=0.65cm,
+            font=\small\bfseries, align=center,
+            below=0.55cm of l1] (act)
+        {ReLU $\sigma(\cdot)$};
+      \node[font=\tiny, accent, right=2pt of act]
+        {non-linear};
+ 
+      \node[rectangle, rounded corners=3pt, draw=oxfordblue, fill=oxfordlight,
+            minimum width=3.8cm, minimum height=0.65cm,
+            font=\small\bfseries, align=center,
+            below=0.55cm of act] (l2)
+        {Linear:(\cdot) $W_2 + b_2$};
+      \node[font=\tiny, oxfordmid, right=2pt of l2]
+        {$\mathbb{R}^{\dmod}$};
+ 
+      \node[tL, minimum width=3.8cm, minimum height=0.6cm,
+            below=0.55cm of l2] (out)
+        {Output $\mathrm{FFN}(x) \in \mathbb{R}^{\dmod}$};
+ 
+      \draw[flow](inp)--(l1);
+      \draw[flow](l1)--(act);
+      \draw[flow](act)--(l2);
+      \draw[flow](l2)--(out);
+ 
+      % expand/contract braces
+      \draw[decorate,decoration={brace,amplitude=5pt},accent,thick]
+        (-2.4,{-0.28})--(-2.4,{-1.58})
+        node[midway,left=7pt,font=\tiny\bfseries,accent,align=right]
+          {expand\\to $d_{ff}$};
+      \draw[decorate,decoration={brace,amplitude=5pt},oxfordblue,thick]
+        (-2.4,{-1.78})--(-2.4,{-2.78})
+        node[midway,left=7pt,font=\tiny\bfseries,oxfordblue,align=right]
+          {contract\\to $\dmod$};
+    \end{tikzpicture}
+    \begin{remarkbox}
+      \footnotesize
+      Original Transformer: $\dmod=512$, $d_{ff}=2048$.\\
+      GPT-3: $\dmod=12288$, $d_{ff}=49152$.
+    \end{remarkbox}
+  \end{column}
+  
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 2  Applied to all tokens (matrix form)
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}[shrink=10]{FFN Applied to All Tokens - Matrix Form}
+ 
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \small
+    When the encoder input is $X \in \mathbb{R}^{T \times \dmod}$
+    ($T$ tokens), the FFN is applied \textbf{row-by-row}:
+ 
+    \[
+      \mathrm{FFN}(X) =
+      \begin{bmatrix}
+        \mathrm{FFN}(x_1)\\[2pt]
+        \mathrm{FFN}(x_2)\\[2pt]
+        \vdots\\[2pt]
+        \mathrm{FFN}(x_T)
+      \end{bmatrix}_{T \times \dmod}
+    \]
+ 
+    %\vspace{4pt}
+    \begin{block}{Three layers}
+      \footnotesize
+      \begin{tabular}{lll}
+        \textbf{Layer} & \textbf{Neurons} & \textbf{Activation}\\
+        \hline
+        Input  & $\dmod$  & (from attention)\\
+        Hidden & $d_{ff}$ & ReLU\\
+        Output & $\dmod$  & Linear\\
+      \end{tabular}
+    \end{block}
+  %\vspace{4pt}
+    
+  \end{column}
+ 
+  \begin{column}{0.52\textwidth}
+    \centering\vspace{6pt}
+    \begin{tikzpicture}[font=\small]
+
+  % ── fixed x-positions ──────────────────────────────────────────────────────
+  %   Input column  centred at x = 0
+  %   Arrow                  at x = 2.1
+  %   Output column centred  at x = 4.3
+
+  % ── Input column ────────────────────────────────────────────────────────────
+  \node[tI, minimum width=3.0cm] (x1) at (0,  0.00) {$x_1$\quad\scriptsize token 1};
+  \node[tM, minimum width=3.0cm] (x2) at (0, -0.82) {$x_2$\quad\scriptsize token 2};
+  \node[font=\bfseries,oxfordblue]   at (0, -1.52) {$\vdots$};
+  \node[tD, minimum width=3.0cm] (xT) at (0, -2.20) {$x_T$\quad\scriptsize token $T$};
+
+  % ── X brace ─────────────────────────────────────────────────────────────────
+  \node[font=\small\bfseries,oxfordblue] at (-2.0,-1.05) {$X$};
+  \draw[decorate, decoration={brace,amplitude=5pt,mirror},
+        oxfordblue, thick]
+    (-1.65, 0.32) -- (-1.65,-2.52);
+
+  % ── Arrow ───────────────────────────────────────────────────────────────────
+  \node[font=\normalsize\bfseries,oxfordblue] at (2.1,-1.05)
+    {$\xrightarrow{\;\mathrm{FFN}\;}$};
+
+  % ── Output column ───────────────────────────────────────────────────────────
+  \node[tL, minimum width=2.8cm] at (4.3,  0.00) {$\mathrm{FFN}(x_1)$};
+  \node[tL, minimum width=2.8cm] (z2) at (4.3, -0.82) {$\mathrm{FFN}(x_2)$};
+  \node[font=\bfseries,oxfordblue]   at (4.3, -1.52) {$\vdots$};
+  \node[tL, minimum width=2.8cm] (zT) at (4.3, -2.20) {$\mathrm{FFN}(x_T)$};
+
+  % ── Z brace ─────────────────────────────────────────────────────────────────
+  \draw[decorate, decoration={brace,amplitude=5pt},
+        oxfordblue, thick]
+    (5.6, 0.32) -- (5.6,-2.52)
+    node[midway,right=6pt,font=\small\bfseries,oxfordblue]{$Z$};
+
+  % ── Dimension labels ─────────────────────────────────────────────────────────
+  \node[font=\tiny,oxfordblue] at (0,   0.62) {$\mathbb{R}^{\dmod}$ per row};
+  \node[font=\tiny,oxfordblue] at (4.3, 0.62) {$\mathbb{R}^{\dmod}$ per row};
+
+  % ── Same weights note ────────────────────────────────────────────────────────
+  \node[rectangle,rounded corners=3pt,draw=accent,fill=accent!10,
+        font=\scriptsize\bfseries,align=center,minimum width=2.8cm]
+    at (4.3,-3.05)
+    {Same $W_1,W_2$ applied\\to every row};
+
+\end{tikzpicture}
+  \end{column}
+\end{columns}
+\begin{idea}
+      \footnotesize
+      \textbf{Position-wise} means: the same $W_1, W_2$ are applied
+      to every token, but \textbf{each token is processed separately}
+      - no information flows between tokens here.
+      Token mixing only happens in self-attention.
+    \end{idea}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 3  Why FFN after self-attention?
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Why We Need FFN After Self-Attention}
+ 
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{block}{1.\ \ Add Nonlinearity (most important)}
+      \small
+      Self-attention is \textbf{mostly linear}: dot products,
+      weighted sums, matrix multiplications.\\[3pt]
+      The softmax is non-linear, but it only routes attention weights
+      --- the content (values $V$) is blended \emph{linearly}.\\[3pt]
+      \textbf{FFN is the only place} where genuine non-linear
+      transformations are applied to token representations.\\[3pt]
+      Without FFN the Transformer becomes a very expensive
+      \textbf{linear blender}.
+    \end{block}
+ 
+    \vspace{4pt}
+    \begin{block}{2.\ \ Feature Refinement per Token}
+      \small
+      After attention gathers context from all tokens,
+      the FFN \textbf{re-interprets} that context
+      and decides how each token should internally represent it.
+    \end{block}
+ 
+    \vspace{4pt}
+    \begin{idea}
+      \footnotesize
+      \textbf{Self-attention} decides \emph{what to look at}.\\
+      \textbf{FFN} decides \emph{how to process it}.
+    \end{idea}
+ 
+  \end{column}
+ 
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{block}{3.\ \ Expand then Contract Feature Space}
+      \small
+      The FFN temporarily expands the dimension to create richer
+      intermediate representations:
+      \[
+        \underbrace{\dmod}_{\text{input}}
+        \;\xrightarrow{W_1,\,\sigma}\;
+        \underbrace{d_{ff}}_{\text{hidden}}
+        \;\xrightarrow{W_2}\;
+        \underbrace{\dmod}_{\text{output}}
+      \]
+      \footnotesize
+      \textbf{Expansion} ($\times 4$): more neurons $\Rightarrow$ richer
+      feature combinations; activation becomes more expressive.\\[3pt]
+      \textbf{Contraction}: residual connections require
+      input/output shape to match $\dmod$; the next
+      attention block also expects $\dmod$-dim vectors.
+    \end{block}
+ 
+    \vspace{4pt}
+    \begin{remarkbox}
+      \footnotesize
+      Geometrically: expansion \textbf{lifts} the representation to a
+      higher-dimensional space where complex patterns are easier to
+      separate. Contraction \textbf{compresses} the most useful
+      information back to size $\dmod$.
+    \end{remarkbox}
+ 
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 4  Expand--Contract visualised
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}[shrink=5]{Why Expand then Contract? - Visualised}
+ 
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \small
+    \textbf{Without expansion} ($\dmod \to \dmod$):
+    \begin{itemize}\footnotesize
+      \item $512 \to 512$ transformation
+      \item Limited capacity: all patterns compressed in same space
+      \item Less expressive non-linearity
+    \end{itemize}
+ %\vspace{5pt}
+    \textbf{With expand-contract}:
+    \begin{itemize}\footnotesize
+      \item $512 \to 2048$: more neurons, richer feature combinations
+      \item ReLU/GELU selects active patterns (many neurons specialize)
+      \item $2048 \to 512$: compress back, preserving most useful features
+    \end{itemize}
+ % \vspace{5pt}
+    \begin{block}{Typical sizing}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.3}
+      \begin{tabular}{lcc}
+        \textbf{Model} & $\dmod$ & $d_{ff}$ \\
+        \hline
+        Original Transformer & 512  & 2048  \\
+        BERT-Base            & 768  & 3072  \\
+        BERT-Large           & 1024 & 4096  \\
+        GPT-3                & 12288 & 49152 \\
+      \end{tabular}
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.50\textwidth}
+    \centering\vspace{2pt}
+    \begin{tikzpicture}[font=\small, node distance=0.6cm]
+ 
+      % input bar
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight,
+            rounded corners=3pt,
+            minimum width=1.6cm, minimum height=2.8cm,
+            font=\small\bfseries, align=center]
+        (inp) at (0,0)
+        {$x$ \\ \scriptsize $\dmod$ \\ \scriptsize $512$};
+ 
+      % W1 label
+      \node[font=\scriptsize\bfseries, oxfordblue, above=2pt of inp]
+        {};
+ 
+      \node[font=\small\bfseries,oxfordblue] at (1.0,0) {$\xrightarrow{W_1}$};
+ 
+      % hidden bar (tall = expanded)
+      \node[rectangle, draw=accent, fill=accent!12,
+            rounded corners=3pt,
+            minimum width=1.6cm, minimum height=5.6cm,
+            font=\small\bfseries, align=center]
+        (hid) at (2.2,0)
+        {$\sigma(xW_1 {+}b_1)$ \\ \scriptsize $d_{ff}$ \\ \scriptsize $2048$};
+ 
+      % brace for expansion
+      \draw[decorate,decoration={brace,amplitude=5pt},accent,thick]
+        (3.05,2.85)--(3.05,-2.85)
+        node[midway,right=6pt,font=\tiny\bfseries,accent,align=left]
+          {$ $ \\ };
+ 
+      \node[font=\small\bfseries,oxfordblue] at (3.55,0) {$\xrightarrow{W_2}$};
+ 
+      % output bar (same as input)
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight,
+            rounded corners=3pt,
+            minimum width=1.6cm, minimum height=2.8cm,
+            font=\small\bfseries, align=center]
+        (out) at (4.6,0)
+        {$\mathrm{FFN}(x)$ \\ \scriptsize $\dmod$ \\ \scriptsize $512$};
+ 
+      % ReLU label
+      \node[font=\scriptsize\bfseries, accent, above=4pt of hid]
+        {ReLU};
+ 
+      % equal height annotation
+      \draw[<->, oxfordblue, thin]
+        (-1.0, -1.4)--(-1.0,1.4)
+        node[midway,left=3pt,font=\tiny,oxfordblue]{$\dmod$};
+      \draw[<->, oxfordblue, thin]
+        (1.4,-2.8)--(1.4,2.8)
+        node[midway,left=3pt,font=\tiny,accent]{$ $};
+ 
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 5  Summary
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{FFN --- Summary}
+\begin{columns}[T]
+  \begin{column}{0.55\textwidth}
+    \small
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{ll}
+      \toprule
+      \textbf{Property} & \textbf{Value}\\
+      \midrule
+      Applied to & Each token \emph{independently}\\
+      Shared weights & Yes --- same $W_1,W_2$ for all tokens\\
+      Token mixing & No (self-attention does that)\\
+      Activation & ReLU / GELU / SwiGLU\\
+      Expansion & $\dmod \to d_{ff} = 4\dmod$\\
+      Contraction & $d_{ff} \to \dmod$\\
+      Output shape & $T\times\dmod$ (unchanged)\\
+      \bottomrule
+    \end{tabular}
+ 
+    \vspace{5pt}
+    \begin{block}{Formula}
+      \[
+        \mathrm{FFN}(x) = \sigma(xW_1 + b_1)W_2\, + b_2
+      \]
+    \end{block}
+  \end{column}
+ 
+  \begin{column}{0.50\textwidth}
+    \centering\vspace{4pt}
+    % ── encoder block context ─────────────────────────────────────────────────
+    \begin{tikzpicture}[node distance=0.28cm, font=\small]
+ 
+      \node[tI, minimum width=4.6cm, minimum height=0.6cm] (inp)
+        {$X$ --- from previous block / input};
+ 
+      \node[rectangle,rounded corners=3pt,draw=oxfordblue,fill=oxfordlight,
+            minimum width=4.6cm,minimum height=0.6cm,
+            font=\small\bfseries,align=center,
+            below=0.28cm of inp] (sa)
+        {Multi-Head Self-Attention};
+ 
+      \node[rectangle,rounded corners=3pt,draw=oxfordmid,fill=oxfordmid!15,
+            minimum width=4.6cm,minimum height=0.55cm,
+            font=\scriptsize\bfseries,align=center,
+            below=0.28cm of sa] (an1)
+        {Add \& LayerNorm};
+ 
+      \node[rectangle,rounded corners=3pt,draw=accent,fill=accent!12,
+            minimum width=4.6cm,minimum height=0.6cm,
+            font=\small\bfseries,align=center,
+            below=0.28cm of an1] (ffn)
+        {\textbf{Feed-Forward Network (FFN)}};
+ 
+      \node[rectangle,rounded corners=3pt,draw=oxfordmid,fill=oxfordmid!15,
+            minimum width=4.6cm,minimum height=0.55cm,
+            font=\scriptsize\bfseries,align=center,
+            below=0.28cm of ffn] (an2)
+        {Add \& LayerNorm};
+ 
+      \node[tL, minimum width=4.6cm, minimum height=0.6cm,
+            below=0.28cm of an2] (out)
+        {Output to next block};
+ 
+      \draw[flow](inp)--(sa); \draw[flow](sa)--(an1);
+      \draw[flow](an1)--(ffn); \draw[flow](ffn)--(an2);
+      \draw[flow](an2)--(out);
+ 
+      % highlight FFN
+      \draw[accent,very thick,rounded corners=3pt]
+        ([xshift=-2pt,yshift=2pt]ffn.north west)
+        rectangle
+        ([xshift=2pt,yshift=-2pt]ffn.south east);
+      \node[font=\small \bfseries,accent,right=4pt of ffn]
+        {$\leftarrow$ you are here};
+ 
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 1  What is Add & Norm?
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Add \& Norm - The Wrapper Around Every Sublayer}
+ 
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \begin{defbox}{Add \& Norm}
+      \small After every sublayer (Self-Attention or FFN), the output is
+      \textbf{not} passed directly forward. Instead:
+      \[
+        \mathrm{Output} = \mathrm{LayerNorm}\!\bigl(X + \mathrm{Sublayer}(X)\bigr)
+      \]
+      \begin{itemize}\footnotesize
+        \item $X$ - the input that went \emph{into} the sublayer
+        \item $\mathrm{Sublayer}(X)$ - output of attention or FFN
+        \item \textbf{Add}: $X + \mathrm{Sublayer}(X)$ (residual connection)
+        \item \textbf{Norm}: LayerNorm on the sum
+      \end{itemize}
+    \end{defbox}
+ %\vspace{5pt}
+    \small
+    This two-part operation appears \textbf{twice} per encoder block -
+    once after Self-Attention and once after FFN.
+ 
+    \vspace{4pt}
+    It is the component that makes \textbf{deep transformers trainable}.
+ 
+    \vspace{4pt}
+    
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering\vspace{4pt}
+    \begin{tikzpicture}[font=\small]
+      % Input
+      \node[tI, minimum width=4.0cm] (x) at (0,0)
+        {$X$ \quad (input to sublayer)};
+ 
+      % Sublayer
+      \node[rectangle, rounded corners=3pt, draw=oxfordblue, fill=oxfordlight,
+            minimum width=4.0cm, minimum height=0.60cm,
+            font=\small\bfseries, align=center]
+        (sub) at (0,-1.0) {Sublayer (MHSA or FFN)};
+ 
+      % Add circle
+      \node[circle, draw=oxfordblue, fill=white,
+            minimum size=0.55cm, font=\large\bfseries]
+        (add) at (0,-2.0) {$+$};
+ 
+      % LayerNorm
+      \node[rectangle, rounded corners=3pt, draw=oxfordmid, fill=oxfordmid!15,
+            minimum width=4.0cm, minimum height=0.56cm,
+            font=\scriptsize\bfseries, align=center]
+        (ln) at (0,-3.0) {Layer Normalization};
+ 
+      % Output
+      \node[tL, minimum width=4.0cm] (out) at (0,-4.0)
+        {Output to next sublayer};
+ 
+      % Main flow
+      \draw[flow] (x)  -- (sub);
+      \draw[flow] (sub) -- (add);
+      \draw[flow] (add) -- (ln);
+      \draw[flow] (ln)  -- (out);
+ 
+      % Skip / residual connection (right side, clearly outside nodes)
+      \draw[accent, thick, -{Stealth[length=2mm]}, rounded corners=5pt]
+        (2.15,  0.00)   % leave x right edge
+        -- (2.7, 0.00)
+        -- (2.7,-2.00)  % down to add node level
+        -- (2.15,-2.00);% enter add right edge
+      \node[font=\tiny\bfseries, accent, rotate=90] at (2.9,-1.0)
+        {skip / residual};
+ 
+      % Label
+      \node[font=\tiny, oxfordblue, align=center] at (1.5,-2.35)
+        {\textit{Add:} $X + \mathrm{Sublayer}(X)$};
+    \end{tikzpicture}
+    \begin{remarkbox}
+      \footnotesize
+      Think of it as: \emph{``compute a correction, add it back,
+      then re-standardize.''}
+    \end{remarkbox}
+  \end{column} 
+\end{columns}
+
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 2  Residual Connection
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Part 1 - Residual (Skip) Connection: $X + \mathrm{Sublayer}(X)$}
+ 
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \small
+    Instead of replacing $X$ with the sublayer's output, we
+    \textbf{add} them:
+    \[ X + \mathrm{Sublayer}(X) \]
+    The sublayer's job becomes:
+    \textit{``produce a correction to add''}
+    rather than \textit{``produce everything from scratch.''}
+ 
+    \vspace{5pt}
+    \textbf{\color{accent}Why? --- Vanishing gradient problem}\\[3pt]
+    Without residuals, gradients multiply through every layer:
+    \[
+      \frac{\partial Y}{\partial X}
+      = \frac{\partial F_n}{\partial F_{n-1}}
+        \cdots
+        \frac{\partial F_1}{\partial X}
+    \]
+    If any factor $\approx 0$, the whole product $\to 0$ --- training stalls.
+ 
+    \vspace{4pt}
+    \textbf{\color{oxfordblue}With residuals:}
+    \[
+      \frac{\partial Y}{\partial X} \approx I + \frac{\partial F}{\partial X}
+    \]
+    The \textbf{identity} $I$ guarantees gradients can always flow
+    backward, even through 96 stacked layers.
+ 
+    \vspace{4pt}
+    \begin{idea}
+      \footnotesize
+      Each residual connection is a \textbf{bypass road} for gradients.
+      The main road (through $F$) may be broken ---
+      the bypass always works.
+    \end{idea}
+  \end{column}
+ 
+  \begin{column}{0.44\textwidth}
+    \centering\vspace{4pt}
+    \begin{tikzpicture}[font=\scriptsize]
+ 
+      % WITHOUT residual
+      \node[font=\small\bfseries, accent] at (-1.1, 4.2)
+        {Without residual};
+ 
+      \node[rectangle, draw=accent, fill=accent!10, rounded corners=3pt,
+            minimum width=2.0cm, minimum height=0.56cm,
+            font=\scriptsize\bfseries]
+        (f1) at (-1.1, 3.5) {Layer 1};
+      \node[rectangle, draw=accent, fill=accent!10, rounded corners=3pt,
+            minimum width=2.0cm, minimum height=0.56cm,
+            font=\scriptsize\bfseries]
+        (f2) at (-1.1, 2.7) {Layer 2};
+      \node[rectangle, draw=accent, fill=accent!10, rounded corners=3pt,
+            minimum width=2.0cm, minimum height=0.56cm,
+            font=\scriptsize\bfseries]
+        (fn) at (-1.1, 1.9) {Layer $n$};
+ 
+      \draw[aflow] (-1.1,4.0) -- (f1);
+      \draw[aflow] (f1) -- (f2);
+      \draw[->,accent,dashed] (f2) -- (-1.1,2.2);
+      \draw[aflow] (-1.1,2.2) -- (fn);
+ 
+      \node[font=\tiny\bfseries, accent] at (-1.1,1.35)
+        {Gradient $\approx 0$};
+      \node[font=\tiny, accent, align=center] at (-1.1,0.9)
+        {vanishes!};
+ 
+      % divider
+      \draw[gray!35, thick] (0.3, 0.6)--(0.3, 4.5);
+ 
+      % WITH residual
+      \node[font=\small\bfseries, oxfordblue] at (2.1, 4.2)
+        {With residual};
+ 
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight, rounded corners=3pt,
+            minimum width=2.0cm, minimum height=0.56cm,
+            font=\scriptsize\bfseries]
+        (g1) at (2.1, 3.5) {Layer 1};
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight, rounded corners=3pt,
+            minimum width=2.0cm, minimum height=0.56cm,
+            font=\scriptsize\bfseries]
+        (g2) at (2.1, 2.7) {Layer 2};
+      \node[rectangle, draw=oxfordblue, fill=oxfordlight, rounded corners=3pt,
+            minimum width=2.0cm, minimum height=0.56cm,
+            font=\scriptsize\bfseries]
+        (gn) at (2.1, 1.9) {Layer $n$};
+ 
+      \draw[flow] (2.1,4.0) -- (g1);
+      \draw[flow] (g1) -- (g2);
+      \draw[flow,dashed] (g2) -- (2.1,2.2);
+      \draw[flow] (2.1,2.2) -- (gn);
+ 
+      % skip arrows (right side, no overlap)
+      \draw[oxfordmid, thick, -{Stealth[length=1.8mm]}, rounded corners=3pt]
+        (3.2, 4.0) -- (3.5, 4.0) -- (3.5, 3.22) -- (3.2, 3.22);
+      \draw[oxfordmid, thick, -{Stealth[length=1.8mm]}, rounded corners=3pt]
+        (3.2, 3.22) -- (3.7, 3.22) -- (3.7, 2.42) -- (3.2, 2.42);
+      \draw[oxfordmid, thick, -{Stealth[length=1.8mm]}, rounded corners=3pt]
+        (3.2, 2.42) -- (3.9, 2.42) -- (3.9, 1.62) -- (3.2, 1.62);
+ 
+      \node[font=\tiny\bfseries, oxfordblue] at (2.1, 1.35)
+        {Gradient $\approx I$};
+      \node[font=\tiny, oxfordblue, align=center] at (2.1, 0.9)
+        {always flows!};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 3  Layer Normalization
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Part 2 - Layer Normalization}
+ 
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \small
+    For a single token vector $x \in \mathbb{R}^{\dmod}$, LayerNorm
+    normalizes \textbf{across the feature dimension}:
+    \[
+      \mathrm{LayerNorm}(x)
+      = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta
+    \] 
+    \textbf{Step by step:}
+    \begin{enumerate}\footnotesize
+      \item Compute mean and variance \textbf{across features} of $x$:
+            \[
+              \mu = \frac{1}{\dmod}\sum_{k=1}^{\dmod} x_k, \quad
+              \sigma^2 = \frac{1}{\dmod}\sum_{k=1}^{\dmod}(x_k - \mu)^2
+            \]
+      \item Standardize: $\hat{x}_k = \dfrac{x_k - \mu}{\sqrt{\sigma^2 + \epsilon}}$\\
+            Now each token has mean $0$, variance $1$
+      \item Re-scale and shift:
+            $y_k = \gamma_k \hat{x}_k + \beta_k$\\
+            $\gamma, \beta \in \mathbb{R}^{\dmod}$ are \textbf{learned}
+    \end{enumerate}
+ %\vspace{3pt}
+   
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering\vspace{2pt}
+    \begin{tikzpicture}[font=\small]
+ 
+      % Input bar (mixed heights = different scales)
+      \node[font=\scriptsize\bfseries, oxfordblue] at (0, 4.3)
+        {Token features (before)};
+      \foreach \i/\h/\c in {
+        1/1.8/{rgb,255:red,255;green,160;blue,120},
+        2/0.6/{rgb,255:red,255;green,200;blue,150},
+        3/2.4/{rgb,255:red,255;green,130;blue,90},
+        4/0.3/{rgb,255:red,255;green,220;blue,180},
+        5/1.5/{rgb,255:red,255;green,170;blue,130}}{
+        \fill[color={\c},draw=oxfordblue,thin]
+          ({(\i-1)*0.55-1.1},{4.0-\h}) rectangle ({(\i-1)*0.55-0.6},{4.0});
+      }
+      \node[font=\tiny, oxfordblue] at (2, 1.8)
+        {different magnitudes};
+ 
+      % arrow
+      \node[font=\normalsize\bfseries, oxfordblue] at (0,1.35)
+        {$\downarrow$ LayerNorm};
+ 
+      % Output bar (uniform height = standardized)
+      \node[font=\scriptsize\bfseries, oxfordblue] at (0, 0.9)
+        {Token features (after)};
+      \foreach \i in {1,...,5}{
+        \fill[color={rgb,255:red,170;green,210;blue,255},draw=oxfordblue,thin]
+          ({(\i-1)*0.55-1.1},{0.55}) rectangle ({(\i-1)*0.55-0.6},{0.0});
+      }
+      \node[font=\tiny, oxfordblue] at (0,-0.25)
+        {standardized scale};
+ 
+      % gamma beta annotation
+      \draw[accent, thick, ->] (1.5, 0.28) -- (2.1, 0.28)
+        node[right, font=\tiny\bfseries, blue, align=left]
+          {$\times\gamma$ (scale)\\$+\beta$ (shift)};
+    \end{tikzpicture}
+     \begin{remarkbox}
+      \footnotesize
+      $\gamma$ and $\beta$ are \textbf{shared across all tokens and batches} -
+      one vector pair for the entire layer.
+      $\epsilon \approx 10^{-5}$ for numerical stability.
+    \end{remarkbox}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 4  Why LayerNorm?
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Why Layer Normalization? - Five Reasons}
+ 
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{block}{1.\ Fixes scale instability}
+      \footnotesize
+      Self-attention forms weighted sums of token vectors.
+      Some features get amplified, some suppressed -- scale varies
+      unpredictably. LN resets the scale at every layer.
+    \end{block}
+    \vspace{3pt}
+    \begin{block}{2.\ Stable training, faster convergence}
+      \footnotesize
+      Forces each token's vector to have controlled mean and variance.
+      Prevents internal covariate shift, keeps gradients in a healthy
+      range, and allows higher learning rates.
+    \end{block}
+    \vspace{3pt}
+    \begin{block}{3.\ Keeps tokens independent}
+      \footnotesize
+      LN normalizes \textbf{across features} of one token -
+      it never mixes statistics between tokens.
+      Word meanings are not contaminated.
+    \end{block}
+ 
+  \end{column}
+  \begin{column}{0.48\textwidth}
+ 
+    \begin{block}{4.\ Works for variable lengths and small batches}
+      \footnotesize
+      Unlike BatchNorm, LN uses per-token statistics, not batch statistics.
+      Works with batch size = 1 and any sequence length -
+      essential for NLP.
+    \end{block}
+    \vspace{3pt}
+    \begin{block}{5.\ Enables deep stacking}
+      \footnotesize
+      Without LN, stacking many attention layers leads to unstable
+      feature distributions and vanishing performance.
+      LN ensures reliable gradient flow across 12, 24, or 96 layers.
+    \end{block}
+    \vspace{3pt}
+    \begin{idea}
+      \footnotesize
+      Layer Normalization stabilizes the scale of token representations,
+      ensures reliable gradient flow, and enables deep Transformer
+      models to train without mixing token semantics.
+    \end{idea}
+ 
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 5  Why NOT across tokens or batch?
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Why Normalize Across Features, Not Across Tokens?}
+ 
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \small
+ 
+    \textbf{\color{accent}Do NOT normalize across tokens}\\[3pt]
+    Each token represents a \textbf{different word} with distinct
+    semantic information. Normalizing across tokens would
+    \emph{mix statistics from unrelated words} --- undesirable.
+ 
+    \vspace{4pt}
+    Moreover, self-attention already performs \emph{controlled} mixing
+    via attention weights. A second uncontrolled mixing by normalization
+    would corrupt word representations.
+ 
+    \vspace{6pt}
+    \textbf{\color{oxfordblue}DO normalize across features}\\[3pt]
+    Features describe \textbf{different aspects of the same token}.
+    Normalizing across them standardizes the internal scale of one
+    token's representation without touching other tokens.
+ 
+    \vspace{4pt}
+   
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+    \centering\vspace{4pt}
+    \begin{tikzpicture}[font=\scriptsize]
+ 
+      % Matrix visual: rows=tokens, cols=features
+      % Header
+      \node[font=\small\bfseries, oxfordblue] at (2.0, 3.9)
+        {Input matrix $X$ \quad ($T \times \dmod$)};
+ 
+      % Column header
+      \foreach \c/\lbl in {0/feat 1, 1/feat 2, 2/$\cdots$, 3/feat $d$}{
+        \node[font=\tiny, oxfordmid] at ({0.85+\c*0.85}, 3.4) {\lbl};
+      }
+ 
+      % Row labels + cells
+      \foreach \r/\tok in {0/token 1, 1/token 2, 2/token 3}{
+        \node[font=\tiny, oxfordblue, align=right] at (-0.1, {2.85-\r*0.82}) {\tok};
+        \foreach \c in {0,...,3}{
+          \fill[oxfordlight, draw=oxfordblue, thin]
+            ({0.42+\c*0.85},{2.62-\r*0.82}) rectangle
+            ({1.22+\c*0.85},{3.08-\r*0.82});
+        }
+      }
+ 
+      % LN direction arrow (horizontal = across features)
+      \draw[oxfordblue, very thick, ->]
+        (0.42, 2.85) -- (4.1, 2.85)
+        node[right, font=\tiny\bfseries, oxfordblue] {LN direction};
+      \node[font=\tiny, oxfordblue] at (2.2, 2.55)
+        {normalize across features of token 2};
+ 
+      % WRONG direction arrow (vertical = across tokens)
+      \draw[accent, thick, ->, dashed]
+        (2.8, 3.08) -- (2.8, 1.22);
+      \node[font=\tiny\bfseries, accent, align=center] at (4.35, 2.15)
+        {$\times$ Wrong!\\mixes tokens};
+ 
+    \end{tikzpicture}
+     \begin{idea}
+      \footnotesize
+      \textbf{Features} describe the same token - safe to normalize.\\
+      \textbf{Tokens} are different words - must never be mixed.
+    \end{idea}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 6  Role of gamma and beta
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{The Role of Learned Parameters $\gamma$ and $\beta$}
+ 
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    %\small
+    After standardization:
+    \[
+      \hat{x} = \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}}
+      \quad \Rightarrow \quad
+      \text{mean } 0, \text{ variance } 1
+    \]
+ 
+    Then re-scale and re-shift with learned parameters:
+    \[
+      y = \gamma \odot \hat{x} + \beta
+    \]
+ 
+    \begin{block}{Why $\gamma$ (scale)?}
+      %\footnotesize
+      Pure normalization treats all feature dimensions equally.
+      But features encode \emph{different properties} with different
+      importance. $\gamma_k$ lets the model:
+      \begin{itemize}
+        \item $\gamma_k > 1$: \textbf{amplify} feature $k$
+        \item $0 < \gamma_k < 1$: \textbf{suppress} feature $k$
+        \item $\gamma_k = 0$: \textbf{ignore} feature $k$
+      \end{itemize}
+    \end{block}
+%\vspace{3pt}
+    
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+   % \vspace{4pt}
+   \begin{block}{Why $\beta$ (shift)?}
+      %\footnotesize
+      Normalization centres everything at zero, but many neural
+      operations need non-zero baselines. $\beta$ lets features
+      shift to any useful range.
+    \end{block}
+    
+ %\vspace{6pt}
+    \begin{idea}
+      %\footnotesize
+      \textbf{Intuition - three speakers:}\\[3pt]
+      \textbf{Normalization:}
+        ``Everyone speak at the same volume.''\\[2pt]
+      \textbf{$\gamma$:}
+        ``Some speakers should be louder.''\\[2pt]
+      \textbf{$\beta$:}
+        ``Some speakers should start from a higher baseline.''\\[4pt]
+      \emph{Normalize first, then learn how much normalization to undo.}
+    \end{idea}
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 7  Worked numerical example
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}[shrink=15]{Worked Example --- LayerNorm Step by Step}
+ 
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    %\small
+    Suppose one token has a 4-dim feature vector \textbf{before} LN:
+    \[
+      x = [2,\; 4,\; -2,\; 0]
+    \]
+ 
+    \textbf{Step 1 --- Mean:}
+    \[
+      \mu = \frac{2 + 4 + (-2) + 0}{4} = \frac{4}{4} = 1
+    \]
+ 
+    \textbf{Step 2 --- Variance:}
+    \begin{align*}
+      \sigma^2
+      &= \frac{(2{-}1)^2+(4{-}1)^2+(-2{-}1)^2+(0{-}1)^2}{4}\\
+      &= \frac{1 + 9 + 9 + 1}{4} = 5
+    \end{align*}
+ 
+    \textbf{Step 3 --- Standardize} (ignore $\epsilon$):
+    \[
+      \hat{x} = \frac{x - 1}{\sqrt{5}}
+      = \left[\tfrac{1}{\sqrt5},\,\tfrac{3}{\sqrt5},\,
+               \tfrac{-3}{\sqrt5},\tfrac{-1}{\sqrt5}\right]
+      \approx [0.45, 1.34, -1.34, -.45]
+    \] 
+    
+  \end{column}
+ 
+  \begin{column}{0.46\textwidth}
+  \textbf{Step 4 --- Re-scale} (say $\gamma=[1,1,1,1]$,
+    $\beta=[0,0,0,0]$):
+    \[
+      y = \hat{x} \approx [0.45,\; 1.34,\; -1.34,\; -0.45]
+    \]
+    %\vspace{4pt}
+    \begin{block}{Before LayerNorm}
+      %\footnotesize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{ccccc}
+        \toprule
+        & $k=1$ & $k=2$ & $k=3$ & $k=4$\\
+        \midrule
+        $x_k$    & $2$  & $4$   & $-2$  & $0$   \\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      Mean $= 1$,\quad Variance $= 5$,\quad Std $\approx 2.24$
+    \end{block}
+ %\vspace{5pt}
+    \begin{block}{After standardization $\hat{x}$}
+      %\footnotesize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{ccccc}
+        \toprule
+        & $k=1$ & $k=2$ & $k=3$ & $k=4$\\
+        \midrule
+        $\hat{x}_k$ & $0.45$ & $1.34$ & $-1.34$ & $-0.45$\\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      Mean $= 0$,\quad Variance $= 1$ \checkmark
+    \end{block}
+ %\vspace{5pt}
+    
+  \end{column}
+\end{columns}
+\end{frame}
+ 
+%─────────────────────────────────────────────────────────────────────────────
+% SLIDE 8  Complete Add & Norm in encoder context
+%─────────────────────────────────────────────────────────────────────────────
+\begin{frame}{Add \& Norm --- Complete Picture in the Encoder Block}
+ 
+\begin{columns}[T]
+  \begin{column}{0.44\textwidth}
+    \small
+    \textbf{Full Add \& Norm formula:}
+    \[
+      H_1 = \mathrm{LN}(X + \mathrm{MHSA}(X))
+    \]
+    \[
+      H_2 = \mathrm{LN}(H_1 + \mathrm{FFN}(H_1))
+    \]
+ 
+    \vspace{4pt}
+    \textbf{What each part does:}
+    \begin{itemize}\footnotesize
+      \item $X + \mathrm{Sublayer}(X)$:
+            residual keeps gradient highway open
+      \item $\mathrm{LN}(\cdot)$:
+            resets scale so features stay bounded
+      \item $\gamma, \beta$:
+            let the model choose the right scale
+    \end{itemize}
+ 
+    \vspace{5pt}
+    \begin{remarkbox}
+      \footnotesize
+      \textbf{Summary:}\\
+      \textbf{Residual} = bypass road for gradients\\
+      \textbf{LayerNorm} = scale reset at every layer\\
+      Together they make 96-layer Transformers trainable.
+    \end{remarkbox}
+  \end{column}
+ 
+  \begin{column}{0.52\textwidth}
+    \centering\vspace{2pt}
+    \begin{tikzpicture}[font=\small]
+ 
+      % nodes (centred at x=0, right edge = 2.4)
+      \node[tI, minimum width=4.8cm] (x)   at (0, 0.00)
+        {$X$ \quad (token vectors + PE)};
+      \node[rectangle,rounded corners=3pt,draw=oxfordblue,fill=oxfordlight,
+            minimum width=4.8cm,minimum height=0.58cm,
+            font=\small\bfseries]
+            (sa)  at (0,-0.90) {Multi-Head Self-Attention};
+      \node[circle,draw=oxfordblue,fill=white,minimum size=0.52cm,
+            font=\normalsize\bfseries]
+            (ad1) at (0,-1.68) {$+$};
+      \node[rectangle,rounded corners=3pt,draw=oxfordmid,fill=oxfordmid!15,
+            minimum width=4.8cm,minimum height=0.52cm,
+            font=\scriptsize\bfseries]
+            (ln1) at (0,-2.40) {LayerNorm $\to H_1$};
+      \node[rectangle,rounded corners=3pt,draw=accent,fill=accent!12,
+            minimum width=4.8cm,minimum height=0.58cm,
+            font=\small\bfseries]
+            (ffn) at (0,-3.28) {Feed-Forward Network (FFN)};
+      \node[circle,draw=oxfordblue,fill=white,minimum size=0.52cm,
+            font=\normalsize\bfseries]
+            (ad2) at (0,-4.06) {$+$};
+      \node[rectangle,rounded corners=3pt,draw=oxfordmid,fill=oxfordmid!15,
+            minimum width=4.8cm,minimum height=0.52cm,
+            font=\scriptsize\bfseries]
+            (ln2) at (0,-4.78) {LayerNorm $\to H_2$};
+      \node[tL, minimum width=4.8cm] (out) at (0,-5.60)
+        {$H_2$ --- output to next block};
+ 
+      % main flow
+      \draw[flow](x)--(sa); \draw[flow](sa)--(ad1);
+      \draw[flow](ad1)--(ln1); \draw[flow](ln1)--(ffn);
+      \draw[flow](ffn)--(ad2); \draw[flow](ad2)--(ln2);
+      \draw[flow](ln2)--(out);
+ 
+      % skip 1: x → ad1  (rail at x=2.7)
+      \draw[accent,thick,-{Stealth[length=2mm]},rounded corners=5pt]
+        (2.5, 0.00) -- (2.85, 0.00)
+        -- (2.85,-1.68) -- (2.5,-1.68);
+      \node[font=\tiny\bfseries,accent,rotate=90] at (3.05,-0.84) {skip 1};
+ 
+      % skip 2: ln1 → ad2  (rail at x=3.1)
+      \draw[accent,thick,-{Stealth[length=2mm]},rounded corners=5pt]
+        (2.5,-2.40) -- (3.2,-2.40)
+        -- (3.2,-4.06) -- (2.5,-4.06);
+      \node[font=\tiny\bfseries,accent,rotate=90] at (3.4,-3.28) {skip 2};
+ 
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+% ── Slide 1: Title ────────────────────────────────────────────────────────────
+\begin{frame}
+\begin{center}
+{\colorbox{oxfordblue}{\parbox{0.96\textwidth}{\centering\vspace{8pt}%
+{\Large\bfseries\color{white} Encoder Blocks}\\[4pt]
+{\normalsize\color{oxfordlight} Stacking Encoder Blocks in the Transformer}%
+\vspace{8pt}}}}
+\end{center}
+
+\end{frame}
+
+% ── Slide 2: Stacking Encoder Blocks ─────────────────────────────────────────
+\begin{frame}{Stacking Encoder Blocks}
+ 
+\begin{center}
+\begin{tikzpicture}[node distance=1.1cm]
+\node[blk] (b1) {Block 1};
+\node[ablk, right=of b1] (b2) {Block 2};
+\node[right=of b2, font=\small] (dots) {$\cdots$};
+\node[gblk, right=of dots] (bL) {Block $L$};
+\draw[flow] (b1) -- (b2) node[midway, above, font=\tiny] {$X^{(1)}$};
+\draw[aflow] (b2) -- (dots) node[midway, above, font=\tiny] {$X^{(2)}$};
+\draw[flow] (dots) -- (bL);
+\end{tikzpicture}
+\end{center}
+ 
+\vspace{4pt}
+\begin{itemize}
+  \item The output of one block, $X^{(L-1)} \in \R^{d_{model}}$, becomes the \textcolor{accent}{\textbf{input}} to the next:
+  \[ X^{(L)} = \text{EncoderBlock}_L\big(X^{(L-1)}\big) \]
+  \item Each representation is \textcolor{accent}{\textbf{context-aware}} - every token already ``knows'' about all others.
+\end{itemize}
+ 
+\begin{idea}
+The structure repeats identically across blocks, but \textbf{each block has its own parameters} ($W_Q, W_K, W_V, W_O$, FFN weights, LayerNorm $\gamma, \beta$) -- so each block learns a \textbf{new level of abstraction}.
+\end{idea}
+ 
+\end{frame}
+ 
+% ── Slide 3: How Deep, and What Comes Out ────────────────────────────────────
+\begin{frame}{How Deep? --- And What Comes Out?}
+ 
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\textbf{Number of blocks $L$:}
+\begin{itemize}
+  \item Original Transformer: \textcolor{oxfordblue}{\textbf{6}}
+  \item BERT-base: \textcolor{oxfordmid}{\textbf{12}}
+  \item BERT-large: \textcolor{accent}{\textbf{24}}
+\end{itemize}
+\end{column}
+\begin{column}{0.54\textwidth}
+\textbf{Final output} after $L$ blocks:
+\[ X^{(L)} \in \R^{d_{model}} \]
+\begin{center}
+\begin{tikzpicture}[node distance=0.55cm]
+\node[blk] (out) {$X^{(L)}$};
+\node[gblk, below left=0.7cm and -0.3cm of out, font=\tiny] (dec) {Decoder (seq2seq)};
+\node[ablk, below right=0.7cm and -0.3cm of out, font=\tiny] (head) {Classification / MLM};
+\draw[flow] (out) -- (dec);
+\draw[aflow] (out) -- (head);
+\end{tikzpicture}
+\end{center}
+\end{column}
+\end{columns}
+ 
+\begin{remarkbox}
+The final encoder representation $H^{(L)}$ is passed either to a \textbf{decoder} (sequence-to-sequence tasks) or directly to a \textbf{classification / regression / MLM} head.
+\end{remarkbox}
+ 
+\end{frame}
+ 
+% ── Slide 4: Key Takeaway ────────────────────────────────────────────────────
+\begin{frame}{Key Takeaway}
+ 
+\vspace{6pt}
+\begin{idea}
+After the first encoder block, the model simply feeds the output into the next encoder block, repeating the same operations with \textbf{new parameters} to build \textbf{deeper understanding}.
+\end{idea}
+ 
+\vspace{14pt}
+\begin{center}
+{\large\color{oxfordblue}\textbf{Input} $\rightarrow$ \textcolor{accent}{Block 1} $\rightarrow$ \textcolor{accent}{Block 2} $\rightarrow \cdots \rightarrow$ \textcolor{accent}{Block $L$} $\rightarrow$ \textbf{Output}}
+\end{center}
+ 
+\end{frame}
+ 
+ 
+ 
+ 
+% ── Slide 8: Thank You ────────────────────────────────────────────────────────
+\begin{frame}
+\begin{center}
+\vspace{20pt}
+{\colorbox{oxfordblue}{\parbox{0.7\textwidth}{\centering\vspace{10pt}%
+{\Large\bfseries\color{white} Thank You!}\\[6pt]
+{\small\color{oxfordlight} Lecture Notes on Internship Programme June 2026, CUSAT}\\[2pt]
+{\small\color{oxfordlight} Dr.\ Savitha K.\,N., Deep Learning Course}%
+\vspace{10pt}}}}
+\end{center}
+\end{frame}
+ 
+
+
+% ── Slide 8: Thank You ────────────────────────────────────────────────────────
+\begin{frame}
+\begin{center}
+\vspace{20pt}
+{\colorbox{oxfordblue}{\parbox{0.7\textwidth}{\centering\vspace{10pt}%
+{\Large\bfseries\color{white} Thank You!}\\[6pt]
+{\small\color{oxfordlight} Lecture Notes on Internship Programme June 2026, CUSAT}\\[2pt]
+{\small\color{oxfordlight} Dr.\ Savitha K.\,N., Deep Learning Course}%
+\vspace{10pt}}}}
+\end{center}
+\end{frame}
+
+\end{document}
